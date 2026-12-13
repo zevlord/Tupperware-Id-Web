@@ -71,7 +71,7 @@ export const ProductSpecModal: React.FC = () => {
             </div>
 
             {/* Body */}
-            <div className="p-6 overflow-y-auto space-y-6">
+            <div data-lenis-prevent className="p-6 overflow-y-auto space-y-6">
               <div className="grid sm:grid-cols-5 gap-6 items-center">
                 <div className="sm:col-span-2 bg-surface rounded-2xl p-4 flex items-center justify-center">
                   <ProductVisual

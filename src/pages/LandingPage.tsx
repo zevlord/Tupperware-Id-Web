@@ -17,9 +17,11 @@ import {
   PERSONA_SHOWCASES,
   PRODUCTS
 } from "../data/catalog";
+import { useLenis } from "lenis/react";
 import { useStore } from "../context/StoreContext";
 import { EcosystemCategory } from "../types/product";
 import { formatIDR } from "../utils/formatters";
+import { scrollToElementById } from "../utils/scroll";
 import { ProductVisual } from "../components/ProductVisual";
 import { HeroScroll3DStage } from "../components/HeroScroll3DStage";
 
@@ -90,6 +92,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const navigate = useNavigate();
   const location = useLocation();
   const shouldReduceMotion = useReducedMotion();
+  const lenis = useLenis();
 
   const [subFilter, setSubFilter] = useState<string>("Semua");
   const [cardColors, setCardColors] = useState<Record<string, string>>({});
@@ -136,13 +139,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
     if (state?.scrollTo) {
       requestAnimationFrame(() => {
         setTimeout(() => {
-          document
-            .getElementById(state.scrollTo!)
-            ?.scrollIntoView({ behavior: "smooth", block: "start" });
+          scrollToElementById(state.scrollTo!, lenis);
         }, 60);
       });
     }
-  }, [location.state, setActiveEcosystemTab]);
+  }, [location.state, setActiveEcosystemTab, lenis]);
 
   const tabProducts = PRODUCTS.filter((p) => p.category === activeEcosystemTab);
   const subCategories = [
@@ -161,9 +162,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const scrollToSection = (id: string, tab?: EcosystemCategory) => {
     if (tab) setActiveEcosystemTab(tab);
     requestAnimationFrame(() => {
-      document
-        .getElementById(id)
-        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      scrollToElementById(id, lenis);
     });
   };
 

@@ -1,9 +1,11 @@
 import React, { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowUpRight, Mail, MapPin, ShieldCheck, X } from "lucide-react";
+import { useLenis } from "lenis/react";
 import { buildMarketplaceUtmUrl } from "../utils/formatters";
 import { useStore } from "../context/StoreContext";
 import { EcosystemCategory } from "../types/product";
+import { scrollToElementById } from "../utils/scroll";
 
 interface FooterProps {
   onSelectEcosystemTab?: (tab: EcosystemCategory) => void;
@@ -17,6 +19,7 @@ export const Footer: React.FC<FooterProps> = ({ onSelectEcosystemTab }) => {
 
   const location = useLocation();
   const navigate = useNavigate();
+  const lenis = useLenis();
 
   const jumpToLanding = (sectionId: string, tab?: EcosystemCategory) => {
     if (tab && onSelectEcosystemTab) {
@@ -27,9 +30,7 @@ export const Footer: React.FC<FooterProps> = ({ onSelectEcosystemTab }) => {
       return;
     }
     requestAnimationFrame(() => {
-      document
-        .getElementById(sectionId)
-        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      scrollToElementById(sectionId, lenis);
     });
   };
 

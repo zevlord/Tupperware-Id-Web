@@ -119,7 +119,7 @@ export const CartDrawer: React.FC = () => {
             </div>
 
             {/* Items */}
-            <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3">
+            <div data-lenis-prevent className="flex-1 overflow-y-auto px-5 py-4 space-y-3">
               {cart.length === 0 ? (
                 <div className="text-center py-16 px-4">
                   <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-surface flex items-center justify-center text-forest/60">

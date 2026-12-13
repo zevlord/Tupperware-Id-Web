@@ -56,7 +56,7 @@ export const CustomerCareWidget: React.FC = () => {
               </button>
             </div>
 
-            <div className="p-4 space-y-2.5 bg-canvas max-h-80 overflow-y-auto">
+            <div data-lenis-prevent className="p-4 space-y-2.5 bg-canvas max-h-80 overflow-y-auto">
               <div className="text-[11px] font-mono uppercase tracking-wider text-ink-muted">
                 Pertanyaan Populer
               </div>

@@ -2,8 +2,10 @@ import React, { useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, Menu, ShoppingBag, X } from "lucide-react";
+import { useLenis } from "lenis/react";
 import { useStore } from "../context/StoreContext";
 import { EcosystemCategory } from "../types/product";
+import { scrollToElementById } from "../utils/scroll";
 
 interface NavbarProps {
   onSelectEcosystemTab?: (tab: EcosystemCategory) => void;
@@ -18,6 +20,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onSelectEcosystemTab }) => {
   const { cartCount, setIsCartOpen, setIsRegisterModalOpen } = useStore();
   const location = useLocation();
   const navigate = useNavigate();
+  const lenis = useLenis();
 
   const jumpToLandingSection = (
     sectionId: string,
@@ -36,10 +39,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onSelectEcosystemTab }) => {
     }
 
     requestAnimationFrame(() => {
-      const el = document.getElementById(sectionId);
-      if (el) {
-        el.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
+      scrollToElementById(sectionId, lenis);
     });
   };
 

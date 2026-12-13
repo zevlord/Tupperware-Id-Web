@@ -113,7 +113,7 @@ export const RegisterProductModal: React.FC = () => {
               </button>
             </div>
 
-            <div className="p-6 overflow-y-auto">
+            <div data-lenis-prevent className="p-6 overflow-y-auto">
               {submittedRecord ? (
                 <div className="text-center py-4 space-y-4">
                   <div className="w-14 h-14 mx-auto rounded-2xl bg-sage-soft text-sage flex items-center justify-center">

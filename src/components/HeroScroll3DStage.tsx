@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowDown, ArrowRight } from "lucide-react";
+import { useLenis } from "lenis/react";
 import { EcosystemCategory } from "../types/product";
 
 interface HeroScroll3DStageProps {
@@ -89,14 +90,27 @@ export const HeroScroll3DStage: React.FC<HeroScroll3DStageProps> = ({
 
   const targetProgressRef = useRef(0);
   const smoothProgressRef = useRef(0);
+  const lenisActiveRef = useRef(false);
   const pointerRef = useRef({ x: 0, y: 0 });
   const framesRef = useRef<(HTMLImageElement | null)[]>(
     new Array(TOTAL_FRAMES).fill(null)
   );
-  const lastDrawnFrameRef = useRef<number>(-1);
+  const lastDrawnPosRef = useRef<number>(-1);
+  const lastLoadedARef = useRef<number>(-1);
+  const lastHadBRef = useRef<boolean>(false);
   const lastDrawnPointerRef = useRef({ x: 0, y: 0 });
 
   const [uiProgress, setUiProgress] = useState(0);
+
+  const lenis = useLenis((l) => {
+    lenisActiveRef.current = true;
+    const el = trackRef.current;
+    if (!el) return;
+    const totalScrollable = Math.max(1, el.offsetHeight - window.innerHeight);
+    targetProgressRef.current = clamp01(
+      (l.animatedScroll - el.offsetTop) / totalScrollable
+    );
+  });
 
   const findNearestLoadedFrame = useCallback((targetIdx: number): number => {
     const frames = framesRef.current;
@@ -128,25 +142,39 @@ export const HeroScroll3DStage: React.FC<HeroScroll3DStageProps> = ({
         forceRedraw = true;
       }
 
-      const desiredIdx = Math.max(
-        0,
-        Math.min(FRAME_SPAN, Math.round(clamp01(progress) * FRAME_SPAN))
-      );
-      const bestIdx = findNearestLoadedFrame(desiredIdx);
-      if (bestIdx < 0) return;
+      const exactPos = clamp01(progress) * FRAME_SPAN;
+      const idxA = Math.floor(exactPos);
+      const idxB = Math.min(FRAME_SPAN, idxA + 1);
+      const frac = exactPos - idxA;
 
-      const img = framesRef.current[bestIdx];
-      if (!img) return;
+      const loadedA = findNearestLoadedFrame(idxA);
+      if (loadedA < 0) return;
+      const imgA = framesRef.current[loadedA];
+      if (!imgA) return;
+
+      const rawImgB =
+        loadedA === idxA && idxB !== idxA && frac > 0.015 && frac < 0.985
+          ? framesRef.current[idxB]
+          : null;
 
       const px = pointerRef.current.x;
       const py = pointerRef.current.y;
       const pointerMoved =
         Math.abs(px - lastDrawnPointerRef.current.x) > 0.002 ||
         Math.abs(py - lastDrawnPointerRef.current.y) > 0.002;
-      if (!forceRedraw && lastDrawnFrameRef.current === bestIdx && !pointerMoved) {
+      const hasB = Boolean(rawImgB);
+      if (
+        !forceRedraw &&
+        !pointerMoved &&
+        loadedA === lastLoadedARef.current &&
+        hasB === lastHadBRef.current &&
+        Math.abs(exactPos - lastDrawnPosRef.current) < 0.008
+      ) {
         return;
       }
-      lastDrawnFrameRef.current = bestIdx;
+      lastDrawnPosRef.current = exactPos;
+      lastLoadedARef.current = loadedA;
+      lastHadBRef.current = hasB;
       lastDrawnPointerRef.current = { x: px, y: py };
 
       const ctx = canvas.getContext("2d", { alpha: false });
@@ -158,35 +186,55 @@ export const HeroScroll3DStage: React.FC<HeroScroll3DStageProps> = ({
       ctx.fillStyle = "#020e0b";
       ctx.fillRect(0, 0, cw, ch);
 
-      const srcW = img.naturalWidth || 1280;
-      const srcH = img.naturalHeight || 720;
+      const srcW = imgA.naturalWidth || 1280;
+      const srcH = imgA.naturalHeight || 720;
       const srcAspect = srcW / srcH;
       const dstAspect = cw / ch;
 
+      let drawX = 0;
+      let drawY = 0;
+      let drawW = cw;
+      let drawH = ch;
+
       if (dstAspect >= 1.2 && dstAspect <= 2.15) {
         const bleed = 1.02;
-        let drawW = cw * bleed;
-        let drawH = drawW / srcAspect;
+        drawW = cw * bleed;
+        drawH = drawW / srcAspect;
         if (drawH < ch * bleed) {
           drawH = ch * bleed;
           drawW = drawH * srcAspect;
         }
-
         const overflowX = Math.max(0, drawW - cw);
         const overflowY = Math.max(0, drawH - ch);
         const focusX = getFocalX(progress);
-        const drawX = -overflowX * focusX - px * 6;
-        const drawY = -overflowY * 0.32 - py * 4;
-
-        ctx.drawImage(img, drawX, drawY, drawW, drawH);
+        drawX = -overflowX * focusX - px * 6;
+        drawY = -overflowY * 0.32 - py * 4;
       } else if (dstAspect > 2.15) {
-        const drawH = ch * 1.02;
-        const drawW = drawH * srcAspect;
-        const drawX = (cw - drawW) * 0.5 - px * 6;
-        const drawY = (ch - drawH) * 0.5 - py * 3;
+        drawH = ch * 1.02;
+        drawW = drawH * srcAspect;
+        drawX = (cw - drawW) * 0.5 - px * 6;
+        drawY = (ch - drawH) * 0.5 - py * 3;
+      } else {
+        const zoomWidth = cw * 1.18;
+        drawW = Math.max(cw, zoomWidth);
+        drawH = drawW / srcAspect;
+        const overflowX = Math.max(0, drawW - cw);
+        const focusX = getFocalX(progress);
+        drawX = -overflowX * focusX;
+        drawY = Math.max(16, (ch - drawH) * 0.48);
+      }
 
-        ctx.drawImage(img, drawX, drawY, drawW, drawH);
+      // Draw base frame and sub-frame cross-dissolve blend for smooth 60fps deceleration
+      ctx.globalAlpha = 1;
+      ctx.drawImage(imgA, drawX, drawY, drawW, drawH);
 
+      if (rawImgB) {
+        ctx.globalAlpha = frac;
+        ctx.drawImage(rawImgB, drawX, drawY, drawW, drawH);
+        ctx.globalAlpha = 1;
+      }
+
+      if (dstAspect > 2.15) {
         const feather = Math.max(48, drawW * 0.12);
         const leftFade = ctx.createLinearGradient(drawX, 0, drawX + feather, 0);
         leftFade.addColorStop(0, "rgba(2, 14, 11, 1)");
@@ -205,17 +253,7 @@ export const HeroScroll3DStage: React.FC<HeroScroll3DStageProps> = ({
         rightFade.addColorStop(1, "rgba(2, 14, 11, 1)");
         ctx.fillStyle = rightFade;
         ctx.fillRect(rightEdge - feather, 0, feather + 2, ch);
-      } else {
-        const zoomWidth = cw * 1.18;
-        const drawW = Math.max(cw, zoomWidth);
-        const drawH = drawW / srcAspect;
-        const overflowX = Math.max(0, drawW - cw);
-        const focusX = getFocalX(progress);
-        const drawX = -overflowX * focusX;
-        const drawY = Math.max(16, (ch - drawH) * 0.48);
-
-        ctx.drawImage(img, drawX, drawY, drawW, drawH);
-
+      } else if (dstAspect < 1.2) {
         const topFade = ctx.createLinearGradient(0, drawY, 0, drawY + drawH * 0.14);
         topFade.addColorStop(0, "rgba(2, 14, 11, 1)");
         topFade.addColorStop(1, "rgba(2, 14, 11, 0)");
@@ -235,9 +273,10 @@ export const HeroScroll3DStage: React.FC<HeroScroll3DStageProps> = ({
     [findNearestLoadedFrame]
   );
 
-  // Scroll listener -> updates targetProgressRef
+  // Fallback scroll listener (skipped once Lenis drives floating-point scroll)
   useEffect(() => {
     const updateScrollProgress = () => {
+      if (lenisActiveRef.current) return;
       const el = trackRef.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
@@ -326,7 +365,7 @@ export const HeroScroll3DStage: React.FC<HeroScroll3DStageProps> = ({
 
     const pickNextIndex = (): number | null => {
       const center = Math.round(clamp01(targetProgressRef.current) * FRAME_SPAN);
-      for (let d = 0; d <= 6; d++) {
+      for (let d = 0; d <= 12; d++) {
         for (const cand of d === 0 ? [center] : [center + d, center - d]) {
           if (
             cand >= 0 &&
@@ -395,6 +434,7 @@ export const HeroScroll3DStage: React.FC<HeroScroll3DStageProps> = ({
     }
 
     let rafId = 0;
+    let lastTime = performance.now();
     let lastUiSync = 0;
     let lastRenderedProgress = -1;
     let lastUiProgress = -1;
@@ -402,22 +442,28 @@ export const HeroScroll3DStage: React.FC<HeroScroll3DStageProps> = ({
     const tick = (now: number) => {
       rafId = requestAnimationFrame(tick);
 
-      const damp = prefersReducedMotion ? 1 : 0.14;
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      lastTime = now;
+
+      // Frame-rate-independent exponential smoothing that settles smoothly to a stop
+      const lambda = prefersReducedMotion ? 1000 : lenisActiveRef.current ? 18 : 10;
+      const alpha = prefersReducedMotion ? 1 : 1 - Math.exp(-lambda * dt);
       const diff = targetProgressRef.current - smoothProgressRef.current;
-      if (Math.abs(diff) < 0.0003) {
+
+      if (Math.abs(diff) < 0.00001) {
         smoothProgressRef.current = targetProgressRef.current;
       } else {
-        smoothProgressRef.current += diff * damp;
+        smoothProgressRef.current += diff * alpha;
       }
 
       const p = smoothProgressRef.current;
-      const progressChanged = Math.abs(p - lastRenderedProgress) > 0.0002;
+      const progressChanged = Math.abs(p - lastRenderedProgress) > 0.000015;
       if (progressChanged || !prefersReducedMotion) {
         drawCanvasFrame(p, progressChanged);
         if (progressChanged) lastRenderedProgress = p;
       }
 
-      if (Math.abs(p - lastUiProgress) > 0.0005 && now - lastUiSync > 24) {
+      if (Math.abs(p - lastUiProgress) > 0.0002 && now - lastUiSync > 16) {
         lastUiProgress = p;
         setUiProgress(p);
         lastUiSync = now;
@@ -439,7 +485,11 @@ export const HeroScroll3DStage: React.FC<HeroScroll3DStageProps> = ({
     if (!el) return;
     const totalScrollable = Math.max(1, el.offsetHeight - window.innerHeight);
     const top = el.offsetTop + totalScrollable * chapterProgress;
-    window.scrollTo({ top, behavior: "smooth" });
+    if (lenis) {
+      lenis.scrollTo(top, { duration: 1.45 });
+    } else {
+      window.scrollTo({ top, behavior: "smooth" });
+    }
   };
 
   // Opacity envelopes aligned with the Google Flow video choreography
@@ -732,7 +782,7 @@ export const HeroScroll3DStage: React.FC<HeroScroll3DStageProps> = ({
             pointerEvents: finaleOpacity > 0.35 ? "auto" : "none",
             transform: `translateY(${(1 - finaleOpacity) * 18}px)`
           }}
-          className="absolute inset-0 z-20 max-w-7xl mx-auto px-4 sm:px-8 flex items-end lg:items-center justify-end pb-12 lg:pb-0 pointer-events-none"
+          className="absolute inset-0 z-20 max-w-7xl mx-auto px-4 sm:px-8 flex items-end lg:items-center justify-end pb-28 sm:pb-32 lg:pb-0 pointer-events-none"
         >
           <div className="w-full lg:w-[40%] space-y-4 bg-gradient-to-t from-[#020e0b] via-[#020e0b]/90 to-transparent lg:bg-none pt-10 lg:pt-0 pointer-events-auto">
             <h2 className="font-display font-bold text-3xl sm:text-4xl text-white tracking-tight leading-tight [text-wrap:balance]">
@@ -755,6 +805,16 @@ export const HeroScroll3DStage: React.FC<HeroScroll3DStageProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Soft multi-stop bottom dissolve bridging the dark hero track into #FAF8F4 */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-30 h-32 sm:h-44 lg:h-56"
+        style={{
+          background:
+            "linear-gradient(to bottom, rgba(250, 248, 244, 0) 0%, rgba(250, 248, 244, 0.03) 14%, rgba(250, 248, 244, 0.11) 28%, rgba(250, 248, 244, 0.25) 42%, rgba(250, 248, 244, 0.46) 56%, rgba(250, 248, 244, 0.69) 70%, rgba(250, 248, 244, 0.88) 84%, rgba(250, 248, 244, 0.97) 94%, #FAF8F4 100%)"
+        }}
+      />
     </section>
   );
 };
