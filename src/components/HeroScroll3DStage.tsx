@@ -25,7 +25,7 @@ const CHAPTERS = [
 
 function frameUrl(sequenceIndex: number): string {
   const fileNum = START_FRAME + sequenceIndex;
-  return `/hero-frames/frame_${String(fileNum).padStart(3, "0")}.webp`;
+  return `${import.meta.env.BASE_URL}hero-frames/frame_${String(fileNum).padStart(3, "0")}.webp`;
 }
 
 function clamp01(v: number) {

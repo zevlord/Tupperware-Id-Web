@@ -51,26 +51,28 @@ const TRUST_HIGHLIGHTS = [
   }
 ];
 
+const BASE_URL = import.meta.env.BASE_URL;
+
 const LIFESTYLE_SCENARIOS = [
   {
     id: "commute",
     title: "Komuter & Kampus",
     subtitle: "AeroSip Tumbler + Cover Silikon",
-    image: "/images/lifestyle-genz.jpg",
+    image: `${BASE_URL}images/lifestyle-genz.jpg`,
     preset: PERSONA_SHOWCASES[0].presetConfig
   },
   {
     id: "mealprep",
     title: "Bekal & Penyimpanan",
     subtitle: "ModuBento 1.1L + Wadah Kedap Udara",
-    image: "/hero-frames/frame_336.webp",
+    image: `${BASE_URL}hero-frames/frame_336.webp`,
     preset: PERSONA_SHOWCASES[1].presetConfig
   },
   {
     id: "kitchen",
     title: "Dapur & Buah Segar",
     subtitle: "CrispLock® Wadah Kedap Udara",
-    image: "/hero-frames/frame_456.webp",
+    image: `${BASE_URL}hero-frames/frame_456.webp`,
     preset: PERSONA_SHOWCASES[3].presetConfig
   }
 ];
@@ -532,7 +534,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div className="lg:col-span-6">
             <div className="rounded-2xl overflow-hidden aspect-[4/3] bg-forest/5 border border-forest/10">
               <img
-                src="/images/hero-ecosystem.jpg"
+                src={`${BASE_URL}images/hero-ecosystem.jpg`}
                 alt="Tumbler Tupperware dengan cover silikon, charm, dan bento bertingkat"
                 className="w-full h-full object-cover"
                 loading="lazy"

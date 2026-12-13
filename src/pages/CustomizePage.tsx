@@ -146,7 +146,7 @@ export const CustomizePage: React.FC = () => {
 
   const shareUrl = useMemo(() => {
     const query = encodeConfigToQuery(config);
-    return `${window.location.origin}/customize?${query}`;
+    return `${window.location.origin}${import.meta.env.BASE_URL}customize?${query}`;
   }, [config]);
 
   const handleCopyShareLink = async () => {

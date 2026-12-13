@@ -61,7 +61,7 @@ const AppShell: React.FC = () => {
 export function App() {
   return (
     <StoreProvider>
-      <BrowserRouter>
+      <BrowserRouter basename={import.meta.env.BASE_URL}>
         <AppShell />
       </BrowserRouter>
     </StoreProvider>
