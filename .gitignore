@@ -1,0 +1,24 @@
+# Dependencies & build output
+node_modules/
+dist/
+dist-ssr/
+
+# TypeScript incremental cache
+*.tsbuildinfo
+
+# Logs & OS artifacts
+logs/
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Environment & local secrets
+.env
+.env.*
+!.env.example
+
+# Editor directories
+.vscode/*
+!.vscode/extensions.json
+.idea/
