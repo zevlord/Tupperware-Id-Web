@@ -155,8 +155,16 @@ export const CartDrawer: React.FC = () => {
                       className="p-3.5 rounded-2xl bg-white border border-forest/10 shadow-sm flex gap-3"
                     >
                       {item.customConfig ? (
-                        <div className="w-20 h-24 rounded-xl bg-surface flex items-center justify-center shrink-0 overflow-hidden">
+                        <div className="w-20 h-24 rounded-xl bg-surface flex items-center justify-center shrink-0 overflow-hidden p-1">
                           <ProductVisual config={item.customConfig} size="sm" />
+                        </div>
+                      ) : item.imageUrl ? (
+                        <div className="w-20 h-24 rounded-xl bg-surface shrink-0 overflow-hidden">
+                          <img
+                            src={`${import.meta.env.BASE_URL}${item.imageUrl}`}
+                            alt={item.name}
+                            className="w-full h-full object-cover"
+                          />
                         </div>
                       ) : (
                         <div className="w-20 h-24 rounded-xl bg-surface flex flex-col items-center justify-center shrink-0 px-2 text-center">

@@ -3,10 +3,15 @@ import {
   ColorSwatch,
   CourierOption,
   CustomConfiguration,
+  LidStyle,
   PaymentMethod,
   PersonaId,
+  PinId,
+  PinSlotId,
   ProductItem,
-  ShippingRegion
+  ShippingRegion,
+  StrapStyle,
+  UvPatternId
 } from "../types/product";
 
 export const FREE_SHIPPING_THRESHOLD = 300000;
@@ -14,6 +19,7 @@ export const CUSTOMIZATION_UPGRADE_PRICE = 100000;
 export const ACCESSORY_SILICONE_PRICE = 60000;
 export const ACCESSORY_CHARM_PRICE = 60000;
 export const ACCESSORY_STRAP_PRICE = 65000;
+export const ACCESSORY_DUAL_LID_PRICE = 35000;
 
 export const COLOR_SWATCHES: ColorSwatch[] = [
   {
@@ -50,7 +56,7 @@ export const COLOR_SWATCHES: ColorSwatch[] = [
   },
   {
     id: "cobalt",
-    name: "Cobalt Sky",
+    name: "Cobalt Navy",
     hex: "#2B5FD9",
     shadeHex: "#1D44A3",
     highlightHex: "#5B87EE",
@@ -64,6 +70,104 @@ export const COLOR_SWATCHES: ColorSwatch[] = [
     highlightHex: "#F5CF7E",
     textOnColor: "dark"
   }
+];
+
+export const LID_OPTIONS: {
+  id: LidStyle;
+  label: string;
+  badge: string;
+  desc: string;
+  extraPrice: number;
+}[] = [
+  {
+    id: "straw",
+    label: "Sedotan (Straw Lid)",
+    badge: "Bawaan",
+    desc: "Tutup dengan sedotan stainless reusable, nyaman diminum saat berkendara.",
+    extraPrice: 0
+  },
+  {
+    id: "direct",
+    label: "Minum Langsung (Loop Cap)",
+    badge: "Anti-Bocor",
+    desc: "Tutup putar kedap rapat dengan gagang loop atas untuk dibawa satu tangan.",
+    extraPrice: 0
+  },
+  {
+    id: "dual",
+    label: "2-in-1 (Sedotan + Langsung)",
+    badge: "Modular",
+    desc: "Satu tutup dengan mulut flip-sipper langsung dan port sedotan sekaligus.",
+    extraPrice: ACCESSORY_DUAL_LID_PRICE
+  }
+];
+
+export const STRAP_OPTIONS: {
+  id: StrapStyle;
+  label: string;
+  desc: string;
+}[] = [
+  { id: "none", label: "Tanpa Tali", desc: "Tampilan bodi polos" },
+  {
+    id: "woven",
+    label: "Woven Tag Strap",
+    desc: "Anyaman nylon dengan badge Tupperware"
+  },
+  {
+    id: "beaded",
+    label: "Beaded Carabiner",
+    desc: "Tali manik taktil + kait karabiner"
+  },
+  {
+    id: "tag",
+    label: "Keychain Ring Tag",
+    desc: "Gantungan medali & ring gantungan kunci"
+  }
+];
+
+export const PIN_OPTIONS: { id: PinId; label: string; imagePath: string }[] = [
+  { id: "daisy", label: "Daisy", imagePath: "images/products/pins/daisy.png" },
+  { id: "bear", label: "Bear", imagePath: "images/products/pins/bear.png" },
+  { id: "leaf", label: "Leaf", imagePath: "images/products/pins/leaf.png" },
+  {
+    id: "mountain",
+    label: "Mountain",
+    imagePath: "images/products/pins/mountain.png"
+  },
+  { id: "star", label: "Star", imagePath: "images/products/pins/star.png" },
+  { id: "coffee", label: "Coffee", imagePath: "images/products/pins/coffee.png" },
+  { id: "cat", label: "Cat", imagePath: "images/products/pins/cat.png" },
+  { id: "bunny", label: "Bunny", imagePath: "images/products/pins/bunny.png" },
+  { id: "cloud", label: "Cloud", imagePath: "images/products/pins/cloud.png" },
+  { id: "heart", label: "Heart", imagePath: "images/products/pins/heart.png" },
+  { id: "bow", label: "Ribbon", imagePath: "images/products/pins/bow.png" },
+  { id: "camera", label: "Camera", imagePath: "images/products/pins/camera.png" },
+  { id: "planet", label: "Planet", imagePath: "images/products/pins/planet.png" },
+  { id: "tree", label: "Tree", imagePath: "images/products/pins/tree.png" }
+];
+
+export const PIN_SLOTS: {
+  id: PinSlotId;
+  label: string;
+  leftPct: number;
+  topPct: number;
+}[] = [
+  { id: "slot-1", label: "Atas Kiri", leftPct: 43.8, topPct: 55.4 },
+  { id: "slot-2", label: "Tengah", leftPct: 50.0, topPct: 61.5 },
+  { id: "slot-3", label: "Kanan", leftPct: 56.2, topPct: 67.5 },
+  { id: "slot-4", label: "Bawah Kiri", leftPct: 43.8, topPct: 73.6 }
+];
+
+export const UV_PATTERN_OPTIONS: {
+  id: UvPatternId;
+  label: string;
+  desc: string;
+}[] = [
+  { id: "none", label: "Polos Studio", desc: "Warna solid bersih" },
+  { id: "wave", label: "Organic Wave", desc: "Lengkungan halus modern" },
+  { id: "botanical", label: "Botanical Line", desc: "Ilustrasi daun tipis" },
+  { id: "floral", label: "Daisy Bloom", desc: "Motif bunga cerah" },
+  { id: "checker", label: "Soft Checker", desc: "Kotak pastel klasik" }
 ];
 
 export const CHARM_OPTIONS: { id: CharmType; label: string; symbol: string }[] = [
@@ -89,48 +193,59 @@ export const ENGRAVING_FONTS: {
 export const DEFAULT_CUSTOM_CONFIG: CustomConfiguration = {
   baseProductId: "core-tumbler-590",
   bodyColorId: "sage",
-  lidColorId: "terracotta",
+  lidColorId: "cream",
+  lidStyle: "straw",
   finish: "matte",
   hasSiliconeCover: true,
+  sleeveStyle: "perforated",
   siliconeColorId: "cream",
-  charm: "star",
+  sleevePins: {
+    "slot-1": "daisy",
+    "slot-2": "leaf",
+    "slot-4": "bear"
+  },
+  charm: "leaf",
   hasStrap: true,
+  strapStyle: "woven",
   strapColorId: "forest",
+  uvPattern: "none",
   hasEngraving: true,
   engravingText: "NADIA.JKT",
   engravingFont: "modern"
 };
 
 export const PRODUCTS: ProductItem[] = [
-  // CORE PRODUCTS (Mulai Rp220.000)
+  // CORE PRODUCTS (Aligned with Slide 6 "Core Products")
   {
     id: "core-tumbler-590",
     sku: "TWR-CORE-TMB590",
-    name: "AeroSip Insulated Tumbler 590ml",
+    name: "Everyday Insulated Tumbler 590ml",
     category: "core",
     subCategory: "Drinkware",
     price: 220000,
-    tagline: "Dingin 18 jam · Panas 10 jam · Tutup anti-bocor 360°",
+    tagline: "Dingin 18 jam · Pilihan tutup Sedotan, Langsung, atau 2-in-1",
     description:
-      "Tumbler berinsulasi ganda berstandar kontak pangan PerBPOM No. 11/2026 dengan desain ergonomis ramah cup-holder dan siap dikustomisasi dengan cover, charm, serta laser engraving.",
+      "Tumbler berinsulasi ganda berstandar kontak pangan PerBPOM No. 11/2026. Kompatibel dengan tutup Straw, Loop Langsung, 2-in-1 Dual Lid, dan Perforated Sleeve tempel pin.",
     badge: "Best Seller",
+    imageUrl: "images/products/card-tumbler.jpg",
     customizable: true,
     shape: "tumbler",
-    defaultBodyColor: "sage",
-    defaultLidColor: "terracotta",
+    defaultBodyColor: "cream",
+    defaultLidColor: "cream",
+    defaultLidStyle: "straw",
     weightGrams: 340,
     personas: ["genz", "professionals"],
-    utmSlug: "aerosip-tumbler-590",
+    utmSlug: "everyday-tumbler-590",
     specs: {
-      material: "SUS 304 Food-Grade Inner + Virgin Polypropylene (PP-5) BPA-Free Lid",
+      material: "SUS 304 Food-Grade Inner + Virgin PP-5 BPA-Free Modular Lid",
       dimensions: "Ø 7.8 cm × T 20.4 cm",
       capacity: "590 ml (20 oz)",
       temperatureRange: "-10°C hingga 95°C",
       complianceCode: "PerBPOM No. 11 Tahun 2026 · Uji Migrasi Terverifikasi",
       careGuide: [
         "Cuci dengan spons lembut dan sabun cair netral sebelum pemakaian pertama.",
-        "Lepaskan gasket silikon pada tutup secara berkala untuk pembersihan higienis.",
-        "Tidak disarankan untuk microwave atau freezer suhu ekstrem."
+        "Lepas gasket silikon dan sedotan secara berkala untuk pembersihan higienis.",
+        "Lepaskan silicone sleeve & pin dekoratif sebelum dicuci air hangat."
       ],
       replacementPartSku: "TWR-ACC-SEAL01"
     }
@@ -138,33 +253,34 @@ export const PRODUCTS: ProductItem[] = [
   {
     id: "core-bottle-750",
     sku: "TWR-CORE-BTL750",
-    name: "EcoFlow Active Bottle 750ml",
+    name: "Active Insulated Flask 750ml",
     category: "core",
     subCategory: "Drinkware",
-    price: 235000,
-    tagline: "Super ringan · Flip-cap satu tangan · Tahan benturan",
+    price: 245000,
+    tagline: "Leher stainless steel · Tutup loop anti-bocor · Muat perforated sleeve",
     description:
-      "Botol minum harian generasi baru dengan bodi polimer murni tahan bau dan noda, ideal untuk komuter, gym, maupun aktivitas kampus.",
+      "Botol minum isolasi vakum bergaya siluet modern dengan pegangan loop ergonomis, mudah dipadukan dengan tutup sedotan atau sleeve pin personal.",
     badge: "Baru 2026",
+    imageUrl: "images/products/card-bottle.jpg",
     customizable: true,
     shape: "bottle",
-    defaultBodyColor: "cobalt",
+    defaultBodyColor: "cream",
     defaultLidColor: "cream",
-    weightGrams: 220,
-    personas: ["genz", "millennials"],
-    utmSlug: "ecoflow-bottle-750",
+    defaultLidStyle: "direct",
+    weightGrams: 360,
+    personas: ["genz", "millennials", "professionals"],
+    utmSlug: "active-insulated-flask-750",
     specs: {
-      material: "Food-Grade Copolyester Tritan™ BPA/BPS-Free + Silicone Seal",
-      dimensions: "Ø 7.5 cm × T 23.2 cm",
+      material: "SUS 304 Double-Wall Vacuum + Food-Grade Silicone Seal",
+      dimensions: "Ø 7.9 cm × T 24.0 cm",
       capacity: "750 ml",
-      temperatureRange: "0°C hingga 85°C",
+      temperatureRange: "-10°C hingga 95°C",
       complianceCode: "PerBPOM No. 11 Tahun 2026 · Non-Leaching Certified",
       careGuide: [
-        "Aman dicuci di rak atas dishwasher (maks. 65°C).",
-        "Simpan dalam keadaan terbuka dan kering setelah dicuci.",
-        "Tersedia tutup pengganti resmi jika hilang atau aus."
+        "Lepaskan cover silikon sebelum mencuci bagian luar botol.",
+        "Tersedia tutup pengganti resmi (Loop Cap, Straw Lid, & Dual 2-in-1)."
       ],
-      replacementPartSku: "TWR-ACC-SEAL01"
+      replacementPartSku: "TWR-ACC-LIDS03"
     }
   },
   {
@@ -174,14 +290,15 @@ export const PRODUCTS: ProductItem[] = [
     category: "core",
     subCategory: "Foodware",
     price: 275000,
-    tagline: "Sekat fleksibel anti-campur · Katup uap microwave-safe",
+    tagline: "Klip stainless ganda · Tutup bisa cetak UV motif atau grafir",
     description:
-      "Kotak makan modern dengan sistem pengunci ganda kedap cairan agar kuah masakan Indonesia tidak tumpah di dalam tas.",
+      "Kotak bekal modern berlapis seal silikon kedap cairan dengan sekat dalam dan engsel pengunci kokoh agar lauk berkuah aman dibawa komuter.",
     badge: "Favorit Meal Prep",
+    imageUrl: "images/products/card-lunchbox.jpg",
     customizable: true,
     shape: "lunchbox",
     defaultBodyColor: "cream",
-    defaultLidColor: "forest",
+    defaultLidColor: "sage",
     weightGrams: 410,
     personas: ["millennials", "professionals"],
     utmSlug: "modubento-lunchbox-1100",
@@ -189,11 +306,10 @@ export const PRODUCTS: ProductItem[] = [
       material: "Food-Grade Virgin PP-5 (Heat-Resistant) + Platinum Silicone Gasket",
       dimensions: "21.5 cm × 14.5 cm × 6.8 cm",
       capacity: "1.100 ml (dengan 2 divider geser)",
-      temperatureRange: "-20°C hingga 110°C (Buka katup uap saat microwave)",
+      temperatureRange: "-20°C hingga 110°C",
       complianceCode: "PerBPOM No. 11 Tahun 2026 · Bebas Phthalates & BPA",
       careGuide: [
-        "Buka katup silikon kecil di bagian tutup sebelum memanaskan di microwave (maks. 3 menit).",
-        "Gunakan larutan baking soda hangat bila ingin menghilangkan aroma bumbu kunyit/santan.",
+        "Buka sedikit tutup sebelum memanaskan di microwave (maks. 3 menit).",
         "Gasket dan sekat dapat dilepas penuh untuk pencucian menyeluruh."
       ],
       replacementPartSku: "TWR-ACC-DIVIDER"
@@ -202,31 +318,31 @@ export const PRODUCTS: ProductItem[] = [
   {
     id: "core-storage-2400",
     sku: "TWR-CORE-STR2400",
-    name: "CrispLock Airtight Storage 2.4L",
+    name: "Stackable Round Meal Box Set",
     category: "core",
     subCategory: "Food Storage",
     price: 295000,
-    tagline: "Kedap udara 99% · Hemat ruang dapur · Jaga kesegaran 3× lebih lama",
+    tagline: "2 susun kedap udara · Rim bening higienis · Hemat ruang kulkas",
     description:
-      "Wadah penyimpanan keluarga modular yang dapat ditumpuk presisi di kulkas maupun pantry, lengkap dengan kode batch QR untuk garansi suku cadang.",
+      "Pasangan wadah makan bulat bertumpuk presisi dengan segel ganda kedap udara untuk salad, buah potong, maupun penyimpanan bahan segar di rumah.",
     badge: "Pilihan Keluarga",
+    imageUrl: "images/products/card-storage.jpg",
     customizable: true,
     shape: "storage",
-    defaultBodyColor: "forest",
+    defaultBodyColor: "cream",
     defaultLidColor: "cream",
     weightGrams: 480,
     personas: ["parents", "millennials"],
-    utmSlug: "crisplock-storage-2400",
+    utmSlug: "stackable-round-box",
     specs: {
-      material: "High-Clarity Food-Grade Polypropylene + Medical-Grade Silicone Rim",
-      dimensions: "24.0 cm × 16.5 cm × 11.0 cm",
-      capacity: "2.400 ml",
+      material: "Virgin Polypropylene + Clear View Rim + Silicone Seal",
+      dimensions: "Ø 16.5 cm × T 18.0 cm (2 susun)",
+      capacity: "2 × 950 ml",
       temperatureRange: "-20°C hingga 90°C",
       complianceCode: "PerBPOM No. 11 Tahun 2026 · Batch Traceable",
       careGuide: [
-        "Pastikan keempat sisi klip pengunci ditekan merata hingga terdengar bunyi klik.",
-        "Aman untuk kulkas dan freezer tanpa membuat plastik getas.",
-        "Klaim garansi tutup retak atau segel melar melalui fitur Register Product."
+        "Tekan keliling tutup hingga segel menutup rata untuk mengunci kesegaran.",
+        "Tutup pengganti dan karet seal tersedia resmi sepanjang tahun."
       ],
       replacementPartSku: "TWR-ACC-SEAL01"
     }
@@ -234,89 +350,118 @@ export const PRODUCTS: ProductItem[] = [
   {
     id: "core-bundle-duo",
     sku: "TWR-CORE-BND01",
-    name: "Daily Commute Duo Bundle",
+    name: "Wherever Life Takes You Core Set",
     category: "core",
     subCategory: "Bundle Hemat",
-    price: 450000,
-    originalPrice: 495000,
-    tagline: "AeroSip Tumbler 590ml + ModuBento 1.1L (Hemat Rp45.000 + Gratis Ongkir)",
+    price: 495000,
+    originalPrice: 560000,
+    tagline: "Flask 750ml + ModuBento 1.1L + Kantong Serut & Gratis Ongkir",
     description:
-      "Paket paling efisien untuk rutinitas kerja dan meal prep harian. Otomatis memenuhi syarat Gratis Ongkir ke seluruh Indonesia.",
+      "Paket lengkap ekosistem harian Tupperware generasi baru dalam palet Cream & Sage modern. Sudah memenuhi syarat Gratis Ongkir seluruh Indonesia.",
     badge: "Hemat Bundle",
+    imageUrl: "images/products/card-bundle.jpg",
     customizable: false,
     shape: "tumbler",
-    defaultBodyColor: "terracotta",
-    defaultLidColor: "cream",
-    weightGrams: 750,
-    personas: ["millennials", "professionals"],
-    utmSlug: "daily-commute-bundle",
+    defaultBodyColor: "cream",
+    defaultLidColor: "sage",
+    weightGrams: 820,
+    personas: ["millennials", "professionals", "parents"],
+    utmSlug: "wherever-life-core-set",
     specs: {
-      material: "Kombinasi SUS 304 Drinkware & Virgin PP-5 Foodware",
-      dimensions: "Paket Tumbler 590ml + Bento 1.1L + Divider Set",
-      capacity: "590 ml + 1.100 ml",
+      material: "SUS 304 Drinkware + Virgin PP-5 Bento + Cotton Drawstring Pouch",
+      dimensions: "Set Botol 750ml + Bento 1.1L + Pouch",
+      capacity: "750 ml + 1.100 ml",
       temperatureRange: "-20°C hingga 110°C",
       complianceCode: "PerBPOM No. 11 Tahun 2026 · Full Bundle Warranty",
       careGuide: [
-        "Ikuti panduan perawatan masing-masing SKU.",
-        "Termasuk kartu registrasi QR garansi seumur hidup komponen."
+        "Termasuk kartu registrasi QR garansi komponen tutup dan seal."
       ],
       replacementPartSku: "TWR-ACC-SEAL01"
     }
   },
 
-  // ACCESSORIES (Mulai Rp60.000)
+  // ACCESSORIES (Aligned with Slide 7 "Accessories")
   {
     id: "acc-silicone-cover",
     sku: "TWR-ACC-SLV01",
-    name: "Ribbed Protective Silicone Cover",
+    name: "Perforated Silicone Sleeve Cover",
     category: "accessories",
-    subCategory: "Cover & Grip",
+    subCategory: "Cover & Pins",
     price: 60000,
-    tagline: "Anti-selip · Redam benturan · Mudah dilepas pasang",
+    tagline: "Cover berlubang tempel pin/charm · Redam benturan · Mudah dilepas",
     description:
-      "Pelindung silikon bertekstur garis lembut yang memberi genggaman mantap serta tampilan warna berlapis pada tumbler atau botol.",
-    badge: "Mulai Rp60rb",
+      "Sarung silikon lembut berlubang simetris untuk tumbler dan botol 590ml–750ml. Pasang dan atur posisi pin 3D favoritmu kapan saja tanpa lem.",
+    badge: "Baru 2026",
+    imageUrl: "images/products/card-sleeve-perforated.jpg",
     customizable: false,
     weightGrams: 75,
     personas: ["genz", "professionals"],
-    utmSlug: "silicone-cover",
+    utmSlug: "perforated-silicone-sleeve",
     specs: {
-      material: "100% Platinum-Cured Food-Grade Silicone",
-      dimensions: "Ø 8.0 cm × T 11.5 cm (Universal AeroSip & EcoFlow)",
-      capacity: "Fit 590ml – 750ml",
-      temperatureRange: "-30°C hingga 200°C",
+      material: "100% Platinum-Cured Matte Silicone",
+      dimensions: "Ø 8.0 cm × T 13.5 cm (Fit 590ml & 750ml)",
+      capacity: "Mendukung hingga 12+ pin tempel snap-on",
+      temperatureRange: "-30°C hingga 120°C",
       complianceCode: "PerBPOM No. 11 Tahun 2026 · Latex-Free",
       careGuide: [
-        "Bilas dengan air hangat saat membersihkan bodi tumbler.",
-        "Tersedia dalam 6 warna Signature Palette."
+        "Lepaskan pin terlebih dahulu sebelum mencuci sleeve dengan sabun cair.",
+        "Tersedia dalam warna Cream, Olive Sage, Sky Cobalt, dan Navy."
       ],
       replacementPartSku: "TWR-ACC-SLV01"
     }
   },
   {
+    id: "acc-modular-lids",
+    sku: "TWR-ACC-LIDS03",
+    name: "Modular Lid Trio (Straw · Loop · 2-in-1)",
+    category: "accessories",
+    subCategory: "Modular Lids",
+    price: 85000,
+    tagline: "Ganti tutup sesuai gaya minum: sedotan, langsung, atau duo-duonya",
+    description:
+      "Sistem tutup ulir universal untuk tumbler dan flask. Pilih mode sedotan stainless untuk di mobil, tutup loop gagang rapat untuk tas, atau Dual 2-in-1 Lid.",
+    badge: "3-in-1 Fit",
+    imageUrl: "images/products/card-modular-lids.jpg",
+    customizable: false,
+    weightGrams: 95,
+    personas: ["genz", "professionals"],
+    utmSlug: "modular-lid-system",
+    specs: {
+      material: "Virgin PP-5 Lid + Food-Grade Silicone Gasket + SUS 304 Straw",
+      dimensions: "Diameter ulir universal seri AeroSip & Active Flask",
+      capacity: "Pilihan Straw / Direct Loop / 2-in-1 Dual Flip",
+      temperatureRange: "-10°C hingga 95°C",
+      complianceCode: "PerBPOM No. 11 Tahun 2026",
+      careGuide: [
+        "Gunakan sikat sedotan bawaan untuk membersihkan port sedotan setelah kopi/teh."
+      ],
+      replacementPartSku: "TWR-ACC-LIDS03"
+    }
+  },
+  {
     id: "acc-charms-set",
     sku: "TWR-ACC-CHM02",
-    name: "Snap-On Decorative Charms (Set of 2)",
+    name: "Snap-On 3D Silicone Pins (Set of 3)",
     category: "accessories",
-    subCategory: "Charms",
+    subCategory: "Cover & Pins",
     price: 60000,
-    tagline: "Klip snap-on instan · Ekspresi personal · Tahan air",
+    tagline: "Pin tempel Daisy, Bear, Mountain, Star, & Coffee untuk cover berlubang",
     description:
-      "Aksesori charm enamel dan silikon berklip cepat untuk dipasang pada strap tumbler, gagang lunchbox, atau tas komuter.",
+      "Kancing pin dekoratif 3D berbahan silikon taktil yang tinggal ditekan masuk ke lubang Perforated Sleeve—bisa dibongkar pasang sesuka hati.",
     badge: "Gen Z Pick",
+    imageUrl: "images/products/card-charms-pins.jpg",
     customizable: false,
     weightGrams: 35,
     personas: ["genz"],
-    utmSlug: "decorative-charms",
+    utmSlug: "snap-on-silicone-pins",
     specs: {
-      material: "Recycled Zinc Alloy Enamel + Silicone Cushion Backing",
-      dimensions: "3.2 cm × 3.2 cm per charm",
-      capacity: "Universal Loop Mount",
-      temperatureRange: "Tahan hujan & cipratan pencucian",
-      complianceCode: "Nickel-Free & Lead-Free Coating",
+      material: "Soft-Touch Matte Silicone + ABS Anchor Stud",
+      dimensions: "± 2.8 cm × 2.8 cm per pin",
+      capacity: "Isi 3 pin acak / pilihan di Studio",
+      temperatureRange: "Tahan air & pencucian harian",
+      complianceCode: "Phthalate-Free & Lead-Free Pigment",
       careGuide: [
-        "Lepaskan charm sebelum memasukkan wadah ke dishwasher.",
-        "Lap kering setelah terkena air hujan."
+        "Dorong pelan dari bagian dalam sleeve saat ingin melepas pin tanpa merusak pengait."
       ],
       replacementPartSku: "TWR-ACC-CHM02"
     }
@@ -324,79 +469,80 @@ export const PRODUCTS: ProductItem[] = [
   {
     id: "acc-paracord-strap",
     sku: "TWR-ACC-STRP1",
-    name: "Woven Paracord Carry Strap",
+    name: "Woven, Beaded & Carabiner Strap Pack",
     category: "accessories",
     subCategory: "Straps & Handles",
     price: 65000,
-    tagline: "Gantungan tangan kokoh · Karabinier aluminium ringan",
+    tagline: "Tali gantung komuter: lanyard woven tag, beaded loop & ring carabiner",
     description:
-      "Tali pegangan anyaman nylon berkekuatan tarik hingga 15kg, membuat tumbler dan botol nyaman dibawa saat naik KRL, MRT, atau berjalan di kampus.",
+      "Koleksi tali gantungan ringan berklip logam presisi untuk dipasang ke leher botol, tutup loop, atau tas komuter.",
+    imageUrl: "images/products/card-straps.jpg",
     customizable: false,
     weightGrams: 55,
     personas: ["genz", "professionals"],
-    utmSlug: "paracord-strap",
+    utmSlug: "woven-beaded-straps",
     specs: {
-      material: "High-Tensile Recycled Nylon Paracord + Anodized Alloy Clasp",
-      dimensions: "Panjang 22 cm × Tebal 0.8 cm",
+      material: "Woven Nylon Webbing / Silicone Beads + Anodized Clasp",
+      dimensions: "Panjang 16–22 cm",
       capacity: "Beban uji hingga 15 kg",
       temperatureRange: "Cuci tangan suhu ruang",
-      complianceCode: "ROHS Compliant Clasp Hardware",
+      complianceCode: "ROHS Compliant Hardware",
       careGuide: [
-        "Pastikan ring silikon pengikat terpasang rapat di leher botol.",
-        "Keringkan secara alami bila basah."
+        "Pastikan cincin pengait terkunci rapat di bawah ulir tutup botol."
       ],
       replacementPartSku: "TWR-ACC-STRP1"
     }
   },
   {
-    id: "acc-clip-handle",
-    sku: "TWR-ACC-HDL01",
-    name: "Ergonomic Flex Carry Handle",
+    id: "acc-pocket-sleeve",
+    sku: "TWR-ACC-PKT01",
+    name: "Card-Pocket Silicone Bottle Sleeve",
     category: "accessories",
-    subCategory: "Straps & Handles",
-    price: 70000,
-    tagline: "Pegangan lipat ergonomis untuk tumbler & bento",
+    subCategory: "Cover & Pins",
+    price: 75000,
+    tagline: "Cover berlubang + slot kartu MRT/KRL & tempat kunci terintegrasi",
     description:
-      "Handle modular fleksibel yang bisa dipasang di tutup tumbler atau samping lunchbox agar lebih praktis dibawa satu tangan.",
+      "Varian sarung silikon berlubang dengan saku depan elastis yang muat kartu akses komuter, flazz, atau lip balm saat bepergian tanpa bawa tas besar.",
+    imageUrl: "images/products/card-sleeve-pocket.jpg",
     customizable: false,
-    weightGrams: 65,
-    personas: ["professionals", "millennials"],
-    utmSlug: "flex-handle",
+    weightGrams: 85,
+    personas: ["genz", "professionals"],
+    utmSlug: "card-pocket-sleeve",
     specs: {
-      material: "Glass-Filled Polypropylene + TPE Soft-Touch Grip",
-      dimensions: "11.5 cm × 4.2 cm",
-      capacity: "Fit seri AeroSip & ModuBento",
-      temperatureRange: "0°C hingga 80°C",
-      complianceCode: "BPA-Free Structural Polymer",
+      material: "Heavy-Duty Platinum Silicone + Reinforced Pocket Seam",
+      dimensions: "Fit botol/tumbler 590–750 ml · Kantong muat 2 kartu",
+      capacity: "Slot kartu + lubang pin dekoratif",
+      temperatureRange: "Tahan suhu harian & air",
+      complianceCode: "BPA-Free & Latex-Free",
       careGuide: [
-        "Lap dengan kain lembap.",
-        "Pasang hingga klik terkunci sempurna."
+        "Keluarkan kartu dan barang elektronik sebelum mencuci cover."
       ],
-      replacementPartSku: "TWR-ACC-HDL01"
+      replacementPartSku: "TWR-ACC-PKT01"
     }
   },
   {
     id: "acc-bento-divider",
     sku: "TWR-ACC-DIVIDER",
-    name: "Modular Bento Divider & Sauce Cup",
+    name: "4-Grid Modular Tray & Round Meal Pods",
     category: "accessories",
     subCategory: "Dividers",
     price: 60000,
-    tagline: "Pisahkan sambal & lauk kering tanpa bercampur",
+    tagline: "Sekat 4 kompartemen bertangkai lipat + mangkuk snack rapat",
     description:
-      "Set 2 sekat geser + 1 mangkuk sambal kedap berukuran 60ml yang didesain khusus untuk ModuBento 1.1L.",
+      "Sisipan divider 4 bagian dengan pegangan lipat agar bekal lauk kering, buah, dan sambal tetap rapi terpisah hingga jam makan siang.",
+    imageUrl: "images/products/card-bento-divider.jpg",
     customizable: false,
-    weightGrams: 85,
+    weightGrams: 110,
     personas: ["millennials", "parents"],
-    utmSlug: "bento-divider",
+    utmSlug: "bento-4grid-divider",
     specs: {
-      material: "Virgin PP-5 Microwave-Safe + Silicone Mini Lid",
-      dimensions: "13.2 cm × 5.8 cm (divider) + Ø 5.2 cm (sauce cup)",
-      capacity: "2 Divider + 60 ml Sauce Cup",
+      material: "Virgin PP-5 Microwave-Safe + Silicone Seal Rim",
+      dimensions: "Kompatibel seri ModuBento & Stackable Box",
+      capacity: "Tray 4 sekat + 2 pod kecil",
       temperatureRange: "-20°C hingga 110°C",
       complianceCode: "PerBPOM No. 11 Tahun 2026",
       careGuide: [
-        "Aman untuk dishwasher dan microwave (buka tutup mini sauce cup saat dipanaskan)."
+        "Aman dicuci dishwasher rak atas."
       ],
       replacementPartSku: "TWR-ACC-DIVIDER"
     }
@@ -404,175 +550,243 @@ export const PRODUCTS: ProductItem[] = [
   {
     id: "acc-replacement-seal",
     sku: "TWR-ACC-SEAL01",
-    name: "Official Replacement Lid & Gasket Kit",
+    name: "Official Seals, Stainless Straws & Brush Kit",
     category: "accessories",
     subCategory: "Komponen Pengganti",
     price: 65000,
-    tagline: "Perpanjang umur pakai produk · Tersedia sepanjang tahun",
+    tagline: "Karet seal pengganti + 2 sedotan stainless + 2 sikat pembersih",
     description:
-      "Paket tutup cadangan dan 2 ring karet silikon resmi Tupperware Indonesia. Tak perlu membuang wadah lama saat tutup hilang atau segel melar.",
+      "Paket perawatan & perpanjangan umur pakai produk Tupperware: ring gasket kedap air berbagai ukuran, sedotan guna ulang, dan sikat pembersih.",
     badge: "Right to Repair",
+    imageUrl: "images/products/card-seal-kit.jpg",
     customizable: false,
-    weightGrams: 95,
+    weightGrams: 90,
     personas: ["parents", "millennials"],
-    utmSlug: "replacement-lid-seal",
+    utmSlug: "seal-straw-maintenance-kit",
     specs: {
-      material: "Food-Grade Virgin PP-5 + Platinum Silicone Gasket",
-      dimensions: "Kompatibel seri AeroSip, EcoFlow, & CrispLock",
-      capacity: "1 Tutup Pengganti + 2 Seal Cadangan",
-      temperatureRange: "-20°C hingga 95°C",
+      material: "Platinum Food-Grade Silicone + SUS 304 Straws + Nylon Brush",
+      dimensions: "Universal Fit 590 ml – 2.4 L",
+      capacity: "Set Gasket + 2 Sedotan + 2 Sikat",
+      temperatureRange: "-20°C hingga 100°C",
       complianceCode: "PerBPOM No. 11 Tahun 2026 · Batch Verified",
       careGuide: [
-        "Cek kode seri di bawah wadah Anda atau daftarkan batch QR untuk pencocokan otomatis."
+        "Daftarkan kode batch lewat Register Product bila butuh ukuran karet seal seri lama."
       ],
       replacementPartSku: "TWR-ACC-SEAL01"
     }
   },
 
-  // CUSTOMIZATION SERVICES (+Rp100.000/transaksi)
+  // CUSTOMIZATION SERVICES (Aligned with Slide 8 "Customization")
+  {
+    id: "cust-uv-print",
+    sku: "TWR-CUST-UV100",
+    name: "UV Flatbed Surface Print & Mix Color",
+    category: "customization",
+    subCategory: "UV Print & Warna",
+    price: 100000,
+    tagline: "Cetak motif wave, floral, botanical & checkerboard langsung di studio",
+    description:
+      "Padupadankan warna bodi, warna tutup, tipe tutup (Straw/Loop/2-in-1), serta cetak UV tahan gores pada tumbler maupun tutup bento.",
+    badge: "Studio Eksklusif",
+    imageUrl: "images/products/card-uv-collection.jpg",
+    customizable: true,
+    weightGrams: 0,
+    personas: ["genz", "millennials"],
+    utmSlug: "custom-uv-print",
+    specs: {
+      material: "Food-Safe UV Cured Ink + Eco Powder Coat",
+      dimensions: "Full Wrap Botol & Tutup Bento",
+      capacity: "6 Warna × 3 Tipe Tutup × 4 Motif UV",
+      temperatureRange: "Tahan gores dan pencucian lembut harian",
+      complianceCode: "Solvent-Free Exterior Coating",
+      careGuide: [
+        "Cuci dengan spons lembut sisi halus untuk menjaga kecerahan cetakan UV."
+      ],
+      replacementPartSku: "N/A"
+    }
+  },
   {
     id: "cust-engraving-tier",
     sku: "TWR-CUST-ENG100",
-    name: "Personalized Laser Engraving & Name Tag",
+    name: "Personalized Fiber Laser Engraving",
     category: "customization",
     subCategory: "Name Personalization",
     price: 100000,
-    tagline: "Grafir presisi permanen · 4 gaya huruf · Maks. 15 karakter",
+    tagline: "Ukir nama permanen · 4 gaya huruf · Tanpa tinta, anti luntur",
     description:
-      "Ukir nama, inisial, atau mantra favorit langsung di bodi tumbler atau lunchbox Anda dengan teknologi laser presisi yang tidak luntur dicuci.",
-    badge: "Studio Eksklusif",
+      "Ukiran laser serat presisi tinggi langsung ke lapisan powder coat tumbler dan bodi produk agar barang pribadi tidak pernah tertukar.",
+    imageUrl: "images/products/card-laser-engraving.jpg",
     customizable: true,
     weightGrams: 0,
     personas: ["genz", "professionals"],
-    utmSlug: "custom-engraving",
+    utmSlug: "custom-laser-engraving",
     specs: {
       material: "Fiber-Laser Micro Etching (Zero Ink / Zero Chemical)",
       dimensions: "Area grafir hingga 8.0 cm × 2.5 cm",
       capacity: "Maksimal 15 karakter + filter kata otomatis",
-      temperatureRange: "Permanen & tahan cuci seumur hidup",
-      complianceCode: "Non-toxic Food-Safe Surface Etch",
+      temperatureRange: "Permanen seumur hidup produk",
+      complianceCode: "Non-toxic Surface Etch",
       careGuide: [
-        "Tidak memerlukan perawatan khusus; grafir tidak akan mengelupas."
+        "Tidak akan mengelupas walau dicuci setiap hari."
       ],
       replacementPartSku: "N/A"
     }
   },
   {
-    id: "cust-coating-mix",
-    sku: "TWR-CUST-COAT100",
-    name: "Custom Color Mix & Tactile Coating",
+    id: "cust-gift-box",
+    sku: "TWR-CUST-GIFT",
+    name: "Curated Custom Gift Box Hampers",
     category: "customization",
-    subCategory: "Color & Finish",
-    price: 100000,
-    tagline: "Kombinasi bebas warna bodi & tutup + pilihan Matte/Satin/Frost",
+    subCategory: "Gift Set",
+    price: 395000,
+    tagline: "Paket kado siap kirim: Botol + Perforated Sleeve + Pin + UV Bento",
     description:
-      "Bebas memadupadankan warna tutup, bodi, dan finishing permukaan di studio interaktif Make It Yours tanpa batasan paket pabrik.",
+      "Set hadiah eksklusif yang bisa dirakit langsung lewat Make It Yours Studio, dikemas dalam boks kado keras bertali pita siap dikirim ke kerabat atau corporate.",
+    badge: "Siap Kirim Kado",
+    imageUrl: "images/products/card-gift-box.jpg",
     customizable: true,
-    weightGrams: 0,
-    personas: ["genz", "millennials"],
-    utmSlug: "custom-coating",
+    shape: "tumbler",
+    defaultBodyColor: "sage",
+    defaultLidColor: "cream",
+    weightGrams: 640,
+    personas: ["millennials", "parents", "professionals"],
+    utmSlug: "custom-gift-box",
     specs: {
-      material: "Water-Based Eco Powder & Tactile Velour Finish",
-      dimensions: "Seluruh permukaan luar bodi produk",
-      capacity: "36 kombinasi warna × 3 tekstur",
-      temperatureRange: "Tahan gores ringan harian",
-      complianceCode: "SOLVENT-FREE & PerBPOM Compliant Exterior",
+      material: "SUS 304 Bottle + Platinum Silicone Sleeve + PP-5 Bento + Gift Box",
+      dimensions: "Box 28 cm × 21 cm × 10 cm",
+      capacity: "1 Botol/Tumbler + Sleeve + 2 Pin + Bento + Pita",
+      temperatureRange: "-10°C hingga 110°C",
+      complianceCode: "PerBPOM No. 11 Tahun 2026",
       careGuide: [
-        "Gunakan spons lembut sisi halus untuk menjaga tekstur Matte Velour tetap prima."
+        "Bisa menyertakan ukir nama penerima pada bodi tumbler."
       ],
-      replacementPartSku: "N/A"
+      replacementPartSku: "TWR-ACC-SEAL01"
     }
   },
 
-  // COLLECTIONS & COLLABORATIONS
+  // COLLECTIONS & COLLABORATIONS (Aligned with Slide 5, 8, 9 "Collab Concept Showcase")
+  {
+    id: "col-collab-pastel",
+    sku: "TWR-COL-PST26",
+    name: "Collab Concept: Pastel Daily Wonders",
+    category: "collections",
+    subCategory: "Konsep Kolaborasi IP",
+    price: 345000,
+    tagline: "Showcase arah kolaborasi karakter ilustrasi pastel & tutup dual pop",
+    description:
+      "Pratinjau konsep lini kolaborasi Tupperware edisi kolektor dengan karakter ilustrasi bergaya ceria dan palet biru-pastel-butter.",
+    badge: "Collab Concept",
+    imageUrl: "images/products/collab-pastel-character.jpg",
+    customizable: false,
+    shape: "tumbler",
+    defaultBodyColor: "cream",
+    defaultLidColor: "butter",
+    weightGrams: 350,
+    personas: ["genz"],
+    utmSlug: "collab-pastel-wonders",
+    specs: {
+      material: "SUS 304 Full Matte Coating + Multi-Pass UV Character Print",
+      dimensions: "Varian 450ml – 750ml",
+      capacity: "Limited Seasonal Collector Drop",
+      temperatureRange: "-10°C hingga 95°C",
+      complianceCode: "Konsep Kolaborasi Berlisensi · Pre-Order Mockup",
+      careGuide: [
+        "Daftar Waitlist untuk mendapat notifikasi saat edisi kolaborasi resmi dibuka."
+      ],
+      replacementPartSku: "TWR-ACC-SEAL01"
+    }
+  },
+  {
+    id: "col-collab-heritage",
+    sku: "TWR-COL-RET26",
+    name: "Collab Concept: Classic Lifestyle Series",
+    category: "collections",
+    subCategory: "Konsep Kolaborasi IP",
+    price: 385000,
+    tagline: "Inspirasi kolaborasi coffee & lifestyle bertema ilustrasi klasik",
+    description:
+      "Konsep kurasi tumbler, mug ber-tutup 3D, dan botol ramping bertema kafe modern dengan palet forest green & krem khas Tupperware baru.",
+    badge: "Collab Concept",
+    imageUrl: "images/products/collab-retro-lifestyle.jpg",
+    customizable: false,
+    shape: "tumbler",
+    defaultBodyColor: "forest",
+    defaultLidColor: "cream",
+    weightGrams: 370,
+    personas: ["professionals", "millennials"],
+    utmSlug: "collab-classic-lifestyle",
+    specs: {
+      material: "SUS 304 Vacuum Tumbler & Sculpted Lid Concept",
+      dimensions: "355 ml – 590 ml",
+      capacity: "Collector Capsule Reference",
+      temperatureRange: "-10°C hingga 95°C",
+      complianceCode: "Konsep Kolaborasi Berlisensi",
+      careGuide: [
+        "Cuci tangan lembut untuk menjaga kilau ilustrasi kolektor."
+      ],
+      replacementPartSku: "TWR-ACC-SEAL01"
+    }
+  },
+  {
+    id: "col-collab-family",
+    sku: "TWR-COL-FAM26",
+    name: "Collab Concept: Illustrated Bento & Pouch",
+    category: "collections",
+    subCategory: "Konsep Kolaborasi IP",
+    price: 365000,
+    tagline: "Set kotak makan tutup klip ilustrasi + tas serut serasi",
+    description:
+      "Referensi kolaborasi khusus keluarga & anak muda: wadah makanan kaca/polimer jernih berpadu tutup warna cerah dan drawstring pouch bermotif senada.",
+    badge: "Pre-Order Drop",
+    imageUrl: "images/products/collab-family-glass.jpg",
+    customizable: false,
+    shape: "lunchbox",
+    defaultBodyColor: "cream",
+    defaultLidColor: "terracotta",
+    weightGrams: 540,
+    personas: ["parents", "millennials"],
+    utmSlug: "collab-illustrated-bento",
+    specs: {
+      material: "High-Clarity Tritan™ / Borosilicate + BPA-Free Snap Lid + Cotton Bag",
+      dimensions: "Set 3 Wadah + Tas Serut",
+      capacity: "400 ml + 750 ml + 1.000 ml",
+      temperatureRange: "-20°C hingga 110°C",
+      complianceCode: "PerBPOM No. 11 Tahun 2026 Concept",
+      careGuide: [
+        "Wadah aman dicuci harian; tutup dicuci manual agar gambar tahan lama."
+      ],
+      replacementPartSku: "TWR-ACC-DIVIDER"
+    }
+  },
   {
     id: "col-nusantara-set",
     sku: "TWR-COL-NUS26",
-    name: "Nusantara Earth Special Gift Set",
+    name: "Earth & Sage Complete Bento Set",
     category: "collections",
     subCategory: "Edisi Musiman",
     price: 395000,
-    tagline: "Palet terakota, sage, & sandstone dalam boks hadiah eksklusif",
+    tagline: "Bento cream ber-strap elastis + set wadah bulat sage & cobalt",
     description:
-      "Edisi terbatas terinspirasi warna alam Nusantara: berisi AeroSip 590ml, Silicone Cover, Charm Bintang Nusantara, dan kartu ucapan personal.",
+      "Koleksi harian palet bumi (Cream, Olive Sage, Deep Cobalt) lengkap dengan tali pengikat bento anyaman dan mangkuk samping untuk buah/camilan.",
     badge: "Edisi Terbatas",
+    imageUrl: "images/products/card-bento-band.jpg",
     customizable: false,
-    shape: "tumbler",
-    defaultBodyColor: "terracotta",
-    defaultLidColor: "cream",
-    weightGrams: 510,
+    shape: "lunchbox",
+    defaultBodyColor: "cream",
+    defaultLidColor: "sage",
+    weightGrams: 580,
     personas: ["millennials", "parents"],
-    utmSlug: "nusantara-earth-gift-set",
+    utmSlug: "earth-sage-bento-set",
     specs: {
-      material: "SUS 304 + Platinum Silicone + Recycled Kraft Rigid Gift Box",
-      dimensions: "Box 25 cm × 18 cm × 9.5 cm",
-      capacity: "1 Tumbler 590ml + Cover + Charm + Kartu Ucapan",
-      temperatureRange: "-10°C hingga 95°C",
-      complianceCode: "PerBPOM No. 11 Tahun 2026 · Serialized Edition",
-      careGuide: [
-        "Siap dikirim sebagai kado wisuda, ulang tahun, atau corporate hamper."
-      ],
-      replacementPartSku: "TWR-ACC-SEAL01"
-    }
-  },
-  {
-    id: "col-jakarta-dusk",
-    sku: "TWR-COL-JKT26",
-    name: "Jakarta Dusk Executive Pack",
-    category: "collections",
-    subCategory: "Warna Eksklusif",
-    price: 465000,
-    tagline: "Forest Slate & Cobalt Sky dengan finishing satin metalik",
-    description:
-      "Dirancang untuk profesional muda Jakarta: AeroSip Tumbler + EcoFlow Bottle dengan aksen metalik senja dan strap komuter.",
-    badge: "Eksklusif Online",
-    customizable: false,
-    shape: "bottle",
-    defaultBodyColor: "forest",
-    defaultLidColor: "cobalt",
-    weightGrams: 620,
-    personas: ["professionals"],
-    utmSlug: "jakarta-dusk-pack",
-    specs: {
-      material: "SUS 304 Satin Finish + Tritan™ + Anodized Clasp",
-      dimensions: "Box 28 cm × 20 cm × 10 cm",
-      capacity: "590ml Tumbler + 750ml Bottle + Strap",
-      temperatureRange: "-10°C hingga 95°C",
+      material: "Virgin PP-5 Matte + Elastic Nylon Bento Band",
+      dimensions: "Bento 1.1L + 2 Bowl + 1 Snack Cup + Strap",
+      capacity: "Paket Lengkap Meal Prep",
+      temperatureRange: "-20°C hingga 110°C",
       complianceCode: "PerBPOM No. 11 Tahun 2026",
       careGuide: [
-        "Cuci tangan lembut untuk mempertahankan kilau satin eksterior."
+        "Lepas strap elastis sebelum membersihkan kotak makan."
       ],
-      replacementPartSku: "TWR-ACC-SEAL01"
-    }
-  },
-  {
-    id: "col-batik-drop",
-    sku: "TWR-COL-BTK01",
-    name: "Batik Geometry Limited Drop #01",
-    category: "collections",
-    subCategory: "Kolaborasi Berlisensi",
-    price: 360000,
-    tagline: "Edisi kolektor 1.500 unit · Grafir motif Nusantara & charm kuningan",
-    description:
-      "Kolaborasi berlisensi resmi desainer pola Nusantara dengan bodi SUS 304 bertekstur matte dan pengait charm edisi terbatas.",
-    badge: "Pre-Order Drop",
-    customizable: true,
-    shape: "tumbler",
-    defaultBodyColor: "forest",
-    defaultLidColor: "butter",
-    weightGrams: 360,
-    personas: ["genz", "professionals"],
-    utmSlug: "batik-geometry-drop",
-    specs: {
-      material: "SUS 304 Food-Grade + Brass-Plated Charm + Silicone Boot",
-      dimensions: "Ø 7.8 cm × T 20.4 cm",
-      capacity: "590 ml · Serialized 0001–1500",
-      temperatureRange: "-10°C hingga 95°C",
-      complianceCode: "PerBPOM No. 11 Tahun 2026 · Lisensi Karya Sah",
-      careGuide: [
-        "Cuci manual untuk menjaga kilau grafir motif dan charm edisi kolektor."
-      ],
-      replacementPartSku: "TWR-ACC-SEAL01"
+      replacementPartSku: "TWR-ACC-DIVIDER"
     }
   }
 ];
@@ -603,23 +817,32 @@ export const PERSONA_SHOWCASES: PersonaShowcaseItem[] = [
     id: "genz",
     segmentLabel: "Gen Z · Primer",
     priorityTag: "Campus & Commute",
-    scenarioTitle: "Ekspresi Gaya di Kampus & KRL",
-    productCombo: "AeroSip Tumbler + Silicone Cover + Snap Charm",
+    scenarioTitle: "Cover Berlubang, Pin 3D & Tutup 2-in-1",
+    productCombo: "Tumbler + Perforated Sleeve + Daisy/Bear Pins + Strap",
     description:
-      "Bawa minuman favorit seharian dengan kombinasi warna mix & match, charm unik, dan grafir nama biar tidak tertukar di meja coworking.",
-    needSummary: "Estetika modern, ekspresi diri, praktis dibawa",
-    imageUrl: "/images/lifestyle-genz.jpg",
+      "Pilih gaya tutup sedotan atau flip sipper, pasang sarung silikon berlubang lalu tempelkan pin 3D favorit supaya tampil beda di kampus maupun KRL.",
+    needSummary: "Estetika modern, personalisasi pin & strap, bebas ekspresi",
+    imageUrl: "images/lifestyle-genz.jpg",
     ctaLabel: "Rakit Gaya Gen Z",
     presetConfig: {
       baseProductId: "core-tumbler-590",
-      bodyColorId: "terracotta",
+      bodyColorId: "cobalt",
       lidColorId: "cream",
+      lidStyle: "dual",
       finish: "matte",
       hasSiliconeCover: true,
-      siliconeColorId: "sage",
+      sleeveStyle: "perforated",
+      siliconeColorId: "cream",
+      sleevePins: {
+        "slot-1": "daisy",
+        "slot-2": "leaf",
+        "slot-4": "bear"
+      },
       charm: "leaf",
       hasStrap: true,
+      strapStyle: "woven",
       strapColorId: "forest",
+      uvPattern: "none",
       hasEngraving: true,
       engravingText: "BESTIE.VIBE",
       engravingFont: "modern"
@@ -629,23 +852,28 @@ export const PERSONA_SHOWCASES: PersonaShowcaseItem[] = [
     id: "millennials",
     segmentLabel: "Millennials · Primer",
     priorityTag: "Daily Meal Prep",
-    scenarioTitle: "Meal Prep Rapi & Hemat Harian",
-    productCombo: "ModuBento Lunchbox 1.1L + Divider + Sauce Cup",
+    scenarioTitle: "Meal Prep Rapi dengan Bento Motif UV",
+    productCombo: "ModuBento 1.1L + Divider + Cetak Motif Botanical",
     description:
-      "Siapkan bekal sehat seminggu dengan sekat presisi anti-bocor yang aman dipanaskan di microwave dan awet dipakai bertahun-tahun.",
-    needSummary: "Kualitas awet, fungsional meal prep, value for money",
-    imageUrl: "/images/lifestyle-millennials.png",
+      "Siapkan bekal sehat seminggu dengan kotak makan modern bertutup motif cetak UV halus yang awet dipakai bertahun-tahun.",
+    needSummary: "Kualitas awet, fungsional meal prep, tampilan estetik",
+    imageUrl: "images/products/card-bento-band.jpg",
     ctaLabel: "Kustomisasi Bento",
     presetConfig: {
       baseProductId: "core-lunchbox-1100",
-      bodyColorId: "sage",
-      lidColorId: "cream",
-      finish: "satin",
-      hasSiliconeCover: true,
+      bodyColorId: "cream",
+      lidColorId: "sage",
+      lidStyle: "direct",
+      finish: "matte",
+      hasSiliconeCover: false,
+      sleeveStyle: "none",
       siliconeColorId: "butter",
-      charm: "coffee",
+      sleevePins: {},
+      charm: "none",
       hasStrap: false,
+      strapStyle: "none",
       strapColorId: "forest",
+      uvPattern: "wave",
       hasEngraving: true,
       engravingText: "CLEAN.PREP",
       engravingFont: "mono"
@@ -655,23 +883,28 @@ export const PERSONA_SHOWCASES: PersonaShowcaseItem[] = [
     id: "professionals",
     segmentLabel: "Young Professionals · Sekunder",
     priorityTag: "Work Desk Essential",
-    scenarioTitle: "Meja Kerja Elegan & Anti-Tumpah",
-    productCombo: "Minimalist Forest Slate Tumbler + Flex Handle",
+    scenarioTitle: "Active Flask & Tutup Loop Anti-Tumpah",
+    productCombo: "Active Flask 750ml + Loop Cap + Grafir Laser",
     description:
       "Tampilan tenang berwibawa untuk ruang rapat maupun commuting, menjaga kopi tetap hangat hingga sore tanpa mengembun di meja laptop.",
     needSummary: "Portabel, tampilan elegan kantor, anti-bocor",
-    imageUrl: "/images/lifestyle-professionals.png",
+    imageUrl: "images/products/card-bottle.jpg",
     ctaLabel: "Buat Gaya Kantor",
     presetConfig: {
-      baseProductId: "core-tumbler-590",
+      baseProductId: "core-bottle-750",
       bodyColorId: "forest",
-      lidColorId: "cobalt",
+      lidColorId: "cream",
+      lidStyle: "direct",
       finish: "satin",
       hasSiliconeCover: false,
+      sleeveStyle: "none",
       siliconeColorId: "forest",
+      sleevePins: {},
       charm: "none",
       hasStrap: true,
-      strapColorId: "forest",
+      strapStyle: "tag",
+      strapColorId: "cream",
+      uvPattern: "none",
       hasEngraving: true,
       engravingText: "RAKA.PRATAMA",
       engravingFont: "serif"
@@ -681,23 +914,28 @@ export const PERSONA_SHOWCASES: PersonaShowcaseItem[] = [
     id: "parents",
     segmentLabel: "Parents / Gen X · Sekunder",
     priorityTag: "Smart Family Kitchen",
-    scenarioTitle: "Dapur Keluarga Sehat & Terjamin BPOM",
-    productCombo: "CrispLock Airtight Storage Set + Garansi Tutup Resmi",
+    scenarioTitle: "Wadah Susun Kedap Udara & Garansi Seal",
+    productCombo: "Stackable Round Set + Garansi Tutup Resmi",
     description:
       "Material kontak pangan terverifikasi PerBPOM No. 11/2026, bebas BPA, dengan suku cadang tutup & gasket resmi yang selalu tersedia.",
     needSummary: "Keamanan material food-grade, daya tahan, kapasitas keluarga",
-    imageUrl: "/images/lifestyle-family.png",
+    imageUrl: "images/products/card-storage.jpg",
     ctaLabel: "Rakit Wadah Keluarga",
     presetConfig: {
       baseProductId: "core-storage-2400",
-      bodyColorId: "cream",
+      bodyColorId: "sage",
       lidColorId: "forest",
+      lidStyle: "direct",
       finish: "frosted",
-      hasSiliconeCover: true,
+      hasSiliconeCover: false,
+      sleeveStyle: "none",
       siliconeColorId: "terracotta",
-      charm: "heart",
+      sleevePins: {},
+      charm: "none",
       hasStrap: false,
+      strapStyle: "none",
       strapColorId: "forest",
+      uvPattern: "none",
       hasEngraving: true,
       engravingText: "DAPUR KELUARGA",
       engravingFont: "modern"
@@ -852,7 +1090,7 @@ export const BATCH_REGISTRY_SAMPLES: Record<
   }
 > = {
   "TWR-2026-ID-8841A": {
-    skuName: "AeroSip Insulated Tumbler 590ml",
+    skuName: "Everyday Insulated Tumbler 590ml",
     batchDate: "14 Oktober 2026",
     plant: "Cikarang Eco-Plant · Line 03",
     bpomCert: "PerBPOM No. 11/2026 — Lolos Uji Migrasi Total (<0.01 mg/kg)",
@@ -885,10 +1123,10 @@ export const UGC_STORIES: UgcStory[] = [
     platform: "TikTok",
     persona: "Gen Z · KRL Sudirman",
     caption:
-      "Akhirnya tumbler nggak ketuker lagi di kampus gara-gara laser engraving + charm daunnya lucu banget!",
-    productTag: "AeroSip 590ml + Custom Cover",
+      "Cover berlubangnya tinggal klik pin daisy & beruang, terus tutup 2-in-1-nya enak banget mau sedotan atau minum langsung.",
+    productTag: "Tumbler 590ml + Perforated Sleeve",
     likes: "14.2K",
-    imageUrl: "/images/lifestyle-genz.jpg"
+    imageUrl: "images/lifestyle-genz.jpg"
   },
   {
     id: "ugc-2",
@@ -896,10 +1134,10 @@ export const UGC_STORIES: UgcStory[] = [
     platform: "Instagram",
     persona: "Millennials · Bekal Kantor",
     caption:
-      "ModuBento ini jujur paling kedap buat bawa sayur berkuah & sambal terpisah. Sekatnya gampang banget dicuci.",
+      "ModuBento dengan motif wave + elastic band kelihatan rapi banget di meja, gak takut bocor kuah di tas kerja.",
     productTag: "ModuBento 1.1L + Divider",
     likes: "8.9K",
-    imageUrl: "/images/hero-ecosystem.jpg"
+    imageUrl: "images/products/card-bento-band.jpg"
   },
   {
     id: "ugc-3",
@@ -907,10 +1145,10 @@ export const UGC_STORIES: UgcStory[] = [
     platform: "Instagram",
     persona: "Young Pro · SCBD",
     caption:
-      "Finish satin Forest Slate-nya clean banget di sebelah laptop. Es kopi jam 9 pagi masih dingin pas jam 5 sore.",
-    productTag: "AeroSip Forest Slate Satin",
+      "Active Flask cream & navy-nya clean di sebelah laptop, strap woven-nya juga praktis banget ditenteng rapat.",
+    productTag: "Active Flask 750ml + Woven Strap",
     likes: "6.4K",
-    imageUrl: "/images/hero-ecosystem.jpg"
+    imageUrl: "images/products/card-bottle.jpg"
   },
   {
     id: "ugc-4",
@@ -919,8 +1157,8 @@ export const UGC_STORIES: UgcStory[] = [
     persona: "Parents · BSD City",
     caption:
       "Punya Tupperware dari 2012 masih kepakai, kemarin tinggal pesan replacement seal Rp65rb langsung rapet lagi!",
-    productTag: "CrispLock 2.4L + Official Seal",
+    productTag: "Stackable Set + Official Seal",
     likes: "21.5K",
-    imageUrl: "/images/hero-ecosystem.jpg"
+    imageUrl: "images/hero-ecosystem.jpg"
   }
 ];

@@ -59,23 +59,47 @@ const LIFESTYLE_SCENARIOS = [
   {
     id: "commute",
     title: "Komuter & Kampus",
-    subtitle: "AeroSip Tumbler + Cover Silikon",
+    subtitle: "Tumbler + Cover Berlubang & Pin 3D",
     image: `${BASE_URL}images/lifestyle-genz.jpg`,
     preset: PERSONA_SHOWCASES[0].presetConfig
   },
   {
     id: "mealprep",
-    title: "Bekal & Penyimpanan",
-    subtitle: "ModuBento 1.1L + Wadah Kedap Udara",
-    image: `${BASE_URL}hero-frames/frame_336.webp`,
+    title: "Bekal & Bento Modular",
+    subtitle: "ModuBento 1.1L + Motif Cetak UV",
+    image: `${BASE_URL}images/products/card-bento-band.jpg`,
     preset: PERSONA_SHOWCASES[1].presetConfig
   },
   {
-    id: "kitchen",
-    title: "Dapur & Buah Segar",
-    subtitle: "CrispLock® Wadah Kedap Udara",
-    image: `${BASE_URL}hero-frames/frame_456.webp`,
-    preset: PERSONA_SHOWCASES[3].presetConfig
+    id: "desk",
+    title: "Kerja & Harian",
+    subtitle: "Active Flask 750ml + Loop Cap",
+    image: `${BASE_URL}images/products/card-bottle.jpg`,
+    preset: PERSONA_SHOWCASES[2].presetConfig
+  }
+];
+
+const COLLAB_SHOWCASES = [
+  {
+    id: "collab-pastel",
+    tag: "Lifestyle Pastel",
+    title: "Pastel Daily Wonders",
+    desc: "Siluet tumbler warna lembut & tutup pop edisi karakter.",
+    image: `${BASE_URL}images/products/collab-pastel-character.jpg`
+  },
+  {
+    id: "collab-classic",
+    tag: "Café Collector",
+    title: "Classic Character Series",
+    desc: "Kurasi tumbler & mug ber-tutup 3D untuk teman ngopi.",
+    image: `${BASE_URL}images/products/collab-retro-lifestyle.jpg`
+  },
+  {
+    id: "collab-bento",
+    tag: "Family Pack",
+    title: "Illustrated Bento & Pouch",
+    desc: "Kotak makan tutup klip warna cerah lengkap dengan pouch serut.",
+    image: `${BASE_URL}images/products/collab-family-glass.jpg`
   }
 ];
 
@@ -308,14 +332,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           {/* Clean Product Grid */}
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredProducts.map((product) => {
-              const visualShape = product.id.includes("divider")
-                ? "lunchbox"
-                : product.id.includes("seal")
-                ? "storage"
-                : product.shape ?? "tumbler";
-
               const selectedBodyColor =
-                cardColors[product.id] ?? product.defaultBodyColor ?? "sage";
+                cardColors[product.id] ?? product.defaultBodyColor ?? "cream";
+              const isCustomPreviewColor =
+                Boolean(cardColors[product.id]) &&
+                cardColors[product.id] !== product.defaultBodyColor &&
+                Boolean(product.shape);
 
               return (
                 <motion.article
@@ -323,47 +345,54 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   key={product.id}
                   className="group rounded-2xl bg-white border border-forest/10 hover:border-forest/25 transition-colors flex flex-col overflow-hidden"
                 >
-                  {/* Visual Stage */}
+                  {/* Real Studio Photograph (or live tinted studio photo when swatch toggled) */}
                   <button
                     type="button"
                     onClick={() => setSpecModalProduct(product)}
                     aria-label={`Lihat detail ${product.name}`}
-                    className="relative h-60 w-full bg-[#F5F1E9] flex items-center justify-center p-4 overflow-hidden cursor-pointer"
+                    className="relative h-64 w-full bg-[#F5F1E9] flex items-center justify-center overflow-hidden cursor-pointer"
                   >
                     {product.badge && (
-                      <span className="absolute top-3.5 left-3.5 z-10 px-2.5 py-1 rounded-md bg-white/90 text-forest text-[11px] font-medium border border-forest/10">
+                      <span className="absolute top-3.5 left-3.5 z-10 px-2.5 py-1 rounded-md bg-white/95 text-forest text-[11px] font-medium border border-forest/10">
                         {product.badge}
                       </span>
                     )}
 
-                    <div className="transition-transform duration-300 group-hover:scale-[1.03]">
-                      <ProductVisual
-                        config={{
-                          ...DEFAULT_CUSTOM_CONFIG,
-                          baseProductId: product.shape
-                            ? product.id
-                            : "core-tumbler-590",
-                          bodyColorId: selectedBodyColor,
-                          lidColorId: product.defaultLidColor ?? "terracotta",
-                          hasEngraving: product.category === "customization",
-                          engravingText:
-                            product.category === "customization"
-                              ? "YOUR NAME"
-                              : "",
-                          hasSiliconeCover:
-                            product.id.includes("silicone") ||
-                            product.category === "collections",
-                          charm: product.id.includes("charm")
-                            ? "star"
-                            : product.category === "collections"
-                            ? "leaf"
-                            : "none",
-                          hasStrap: product.id.includes("strap")
-                        }}
-                        shapeOverride={visualShape}
-                        size="md"
+                    {isCustomPreviewColor ? (
+                      <div className="p-3 transition-transform duration-300 group-hover:scale-[1.03]">
+                        <ProductVisual
+                          config={{
+                            ...DEFAULT_CUSTOM_CONFIG,
+                            baseProductId: product.id,
+                            bodyColorId: selectedBodyColor,
+                            lidColorId:
+                              product.defaultLidColor ?? selectedBodyColor,
+                            lidStyle: product.defaultLidStyle ?? "straw",
+                            hasSiliconeCover: false,
+                            sleeveStyle: "none",
+                            sleevePins: {},
+                            hasStrap: false,
+                            strapStyle: "none",
+                            hasEngraving: false
+                          }}
+                          shapeOverride={product.shape}
+                          size="md"
+                        />
+                      </div>
+                    ) : (
+                      <img
+                        src={`${BASE_URL}${product.imageUrl}`}
+                        alt={product.name}
+                        className={
+                          product.id === "core-tumbler-590" ||
+                          product.id === "core-lunchbox-1100" ||
+                          product.id === "core-storage-2400"
+                            ? "w-full h-full object-contain p-3 mix-blend-multiply transition-transform duration-500 group-hover:scale-[1.03]"
+                            : "w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                        }
+                        loading="lazy"
                       />
-                    </div>
+                    )}
                   </button>
 
                   {/* Product Details */}
@@ -533,8 +562,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div className="lg:col-span-6">
             <div className="rounded-2xl overflow-hidden aspect-[4/3] bg-forest/5 border border-forest/10">
               <img
-                src={`${BASE_URL}images/hero-ecosystem.jpg`}
-                alt="Tumbler Tupperware dengan cover silikon, charm, dan bento bertingkat"
+                src={`${BASE_URL}images/products/card-gift-box.jpg`}
+                alt="Botol Tupperware dengan cover berlubang berpin daisy, bento motif UV dalam kotak kado"
                 className="w-full h-full object-cover"
                 loading="lazy"
               />
@@ -547,30 +576,45 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 Make It Yours Studio
               </p>
               <h2 className="font-display font-bold text-3xl sm:text-4xl text-forest tracking-tight leading-tight [text-wrap:balance]">
-                Padukan warna, aksesori, dan ukir nama Anda.
+                Cover berlubang, tutup 3-in-1, dan pin tempel sesuka hati.
               </h2>
               <p className="text-sm sm:text-base text-ink-muted leading-relaxed max-w-lg">
-                Rakit kombinasi bodi dan tutup favorit Anda, tambahkan pelindung
-                silikon anti-selip atau charm, lalu ukir nama permanen agar
-                wadah tidak tertukar.
+                Atur kombinasi warna bodi dan tutup, pilih mode tutup sedotan
+                atau minum langsung, pasang cover silikon berlubang untuk tempel
+                pin 3D serta tali strap, lalu tambahkan motif cetak UV atau
+                grafir nama.
               </p>
             </div>
 
             <dl className="divide-y divide-forest/10 border-y border-forest/10 text-sm">
               <div className="py-3 flex justify-between gap-4">
-                <dt className="text-ink-muted">Cover silikon / charm snap-on</dt>
+                <dt className="text-ink-muted">
+                  Cover silikon berlubang / set pin 3D tempel
+                </dt>
                 <dd className="font-mono tabular-nums font-semibold text-forest">
                   +Rp60.000
                 </dd>
               </div>
               <div className="py-3 flex justify-between gap-4">
-                <dt className="text-ink-muted">Strap anyaman paracord</dt>
+                <dt className="text-ink-muted">
+                  Tali strap (Woven Tag / Beaded / Keychain)
+                </dt>
                 <dd className="font-mono tabular-nums font-semibold text-forest">
                   +Rp65.000
                 </dd>
               </div>
               <div className="py-3 flex justify-between gap-4">
-                <dt className="text-ink-muted">Grafir laser nama (maks. 15 karakter)</dt>
+                <dt className="text-ink-muted">
+                  Upgrade tutup Dual 2-in-1 (Sedotan + Langsung)
+                </dt>
+                <dd className="font-mono tabular-nums font-semibold text-forest">
+                  +Rp35.000
+                </dd>
+              </div>
+              <div className="py-3 flex justify-between gap-4">
+                <dt className="text-ink-muted">
+                  Cetak motif UV permukaan / grafir laser nama
+                </dt>
                 <dd className="font-mono tabular-nums font-semibold text-forest">
                   +Rp100.000
                 </dd>
@@ -590,7 +634,65 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
       </section>
 
-      {/* 5. LIFESTYLE SCENARIOS (CLEAN 3-COLUMN GRID, REAL VISUALS ONLY) */}
+      {/* 5. COLLABORATION CONCEPT SHOWCASE (SLIDE 9 DIRECTION) */}
+      <section className="py-16 sm:py-24 bg-canvas border-b border-forest/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+            <div className="max-w-xl">
+              <p className="text-xs font-medium uppercase tracking-[0.18em] text-terracotta mb-2">
+                Collaboration Concept
+              </p>
+              <h2 className="font-display font-bold text-3xl sm:text-4xl text-forest tracking-tight">
+                Pratinjau konsep edisi kolaborasi
+              </h2>
+              <p className="text-sm text-ink-muted mt-1.5">
+                Eksplorasi arah desain karakter dan lini kapsul kolektor untuk
+                rilis kolaborasi mendatang.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => scrollToSection("ecosystem", "collections")}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-forest hover:text-terracotta transition-colors self-start sm:self-auto"
+            >
+              Lihat di Tab Koleksi
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-6">
+            {COLLAB_SHOWCASES.map((col) => (
+              <div
+                key={col.id}
+                className="rounded-2xl overflow-hidden bg-white border border-forest/10 flex flex-col"
+              >
+                <div className="aspect-[4/3] w-full overflow-hidden bg-[#F5F1E9]">
+                  <img
+                    src={col.image}
+                    alt={col.title}
+                    className="w-full h-full object-cover object-[center_72%]"
+                    loading="lazy"
+                  />
+                </div>
+                <div className="p-5 space-y-1.5">
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-terracotta font-semibold">
+                    {col.tag}
+                  </span>
+                  <h3 className="font-display font-bold text-base text-forest">
+                    {col.title}
+                  </h3>
+                  <p className="text-xs text-ink-muted leading-relaxed">
+                    {col.desc}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 6. LIFESTYLE SCENARIOS (CLEAN 3-COLUMN GRID, REAL VISUALS ONLY) */}
       <section className="py-16 sm:py-24 bg-canvas">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="max-w-xl mb-10">

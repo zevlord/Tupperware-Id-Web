@@ -8,11 +8,44 @@ export type PersonaId = "genz" | "millennials" | "professionals" | "parents";
 
 export type BaseProductShape = "tumbler" | "bottle" | "lunchbox" | "storage";
 
+export type LidStyle = "straw" | "direct" | "dual";
+
+export type SleeveStyle = "none" | "perforated";
+
+export type StrapStyle = "none" | "woven" | "beaded" | "tag";
+
+export type UvPatternId =
+  | "none"
+  | "wave"
+  | "floral"
+  | "botanical"
+  | "checker";
+
 export type SurfaceFinish = "matte" | "satin" | "frosted";
 
 export type EngravingFontId = "modern" | "serif" | "script" | "mono";
 
 export type CharmType = "none" | "star" | "leaf" | "coffee" | "wave" | "heart";
+
+export type PinId =
+  | "daisy"
+  | "bear"
+  | "mountain"
+  | "star"
+  | "coffee"
+  | "leaf"
+  | "cat"
+  | "bunny"
+  | "cloud"
+  | "heart"
+  | "bow"
+  | "camera"
+  | "planet"
+  | "tree";
+
+export type PinSlotId = "slot-1" | "slot-2" | "slot-3" | "slot-4";
+
+export type SleevePinsMap = Partial<Record<PinSlotId, PinId>>;
 
 export interface ColorSwatch {
   id: string;
@@ -44,10 +77,12 @@ export interface ProductItem {
   tagline: string;
   description: string;
   badge?: string;
+  imageUrl: string;
   customizable: boolean;
   shape?: BaseProductShape;
   defaultBodyColor?: string;
   defaultLidColor?: string;
+  defaultLidStyle?: LidStyle;
   weightGrams: number;
   personas: PersonaId[];
   specs: ProductSpec;
@@ -58,12 +93,17 @@ export interface CustomConfiguration {
   baseProductId: string;
   bodyColorId: string;
   lidColorId: string;
+  lidStyle: LidStyle;
   finish: SurfaceFinish;
   hasSiliconeCover: boolean;
+  sleeveStyle: SleeveStyle;
   siliconeColorId: string;
+  sleevePins: SleevePinsMap;
   charm: CharmType;
   hasStrap: boolean;
+  strapStyle: StrapStyle;
   strapColorId: string;
+  uvPattern: UvPatternId;
   hasEngraving: boolean;
   engravingText: string;
   engravingFont: EngravingFontId;
@@ -79,6 +119,7 @@ export interface CartItem {
   quantity: number;
   weightGrams: number;
   estimatedPrepDays: string;
+  imageUrl?: string;
   customConfig?: CustomConfiguration;
   summaryLines?: string[];
 }

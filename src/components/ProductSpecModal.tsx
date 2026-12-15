@@ -12,9 +12,9 @@ import {
   X
 } from "lucide-react";
 import { useStore } from "../context/StoreContext";
-import { DEFAULT_CUSTOM_CONFIG } from "../data/catalog";
 import { formatIDR } from "../utils/formatters";
-import { ProductVisual } from "./ProductVisual";
+
+const BASE_URL = import.meta.env.BASE_URL;
 
 export const ProductSpecModal: React.FC = () => {
   const {
@@ -73,25 +73,17 @@ export const ProductSpecModal: React.FC = () => {
             {/* Body */}
             <div data-lenis-prevent className="p-6 overflow-y-auto space-y-6">
               <div className="grid sm:grid-cols-5 gap-6 items-center">
-                <div className="sm:col-span-2 bg-surface rounded-2xl p-4 flex items-center justify-center">
-                  <ProductVisual
-                    config={{
-                      ...DEFAULT_CUSTOM_CONFIG,
-                      baseProductId: specModalProduct.shape
-                        ? specModalProduct.id
-                        : "core-tumbler-590",
-                      bodyColorId: specModalProduct.defaultBodyColor ?? "sage",
-                      lidColorId:
-                        specModalProduct.defaultLidColor ?? "terracotta",
-                      hasEngraving: false,
-                      hasSiliconeCover: specModalProduct.id.includes("silicone"),
-                      charm: specModalProduct.id.includes("charm")
-                        ? "star"
-                        : "none",
-                      hasStrap: specModalProduct.id.includes("strap")
-                    }}
-                    shapeOverride={specModalProduct.shape ?? "tumbler"}
-                    size="md"
+                <div className="sm:col-span-2 bg-[#F5F1E9] rounded-2xl overflow-hidden aspect-square flex items-center justify-center">
+                  <img
+                    src={`${BASE_URL}${specModalProduct.imageUrl}`}
+                    alt={specModalProduct.name}
+                    className={
+                      specModalProduct.id === "core-tumbler-590" ||
+                      specModalProduct.id === "core-lunchbox-1100" ||
+                      specModalProduct.id === "core-storage-2400"
+                        ? "w-full h-full object-contain p-4 mix-blend-multiply"
+                        : "w-full h-full object-cover"
+                    }
                   />
                 </div>
                 <div className="sm:col-span-3 space-y-3">

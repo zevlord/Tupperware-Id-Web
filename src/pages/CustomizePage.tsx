@@ -19,22 +19,34 @@ import {
 } from "lucide-react";
 import {
   ACCESSORY_CHARM_PRICE,
+  ACCESSORY_DUAL_LID_PRICE,
   ACCESSORY_SILICONE_PRICE,
   ACCESSORY_STRAP_PRICE,
-  CHARM_OPTIONS,
   COLOR_SWATCHES,
   CUSTOMIZATION_UPGRADE_PRICE,
+  DEFAULT_CUSTOM_CONFIG,
   ENGRAVING_FONTS,
   FREE_SHIPPING_THRESHOLD,
+  LID_OPTIONS,
   PERSONA_SHOWCASES,
-  PRODUCTS
+  PIN_OPTIONS,
+  PIN_SLOTS,
+  PRODUCTS,
+  STRAP_OPTIONS,
+  UV_PATTERN_OPTIONS
 } from "../data/catalog";
 import { useStore } from "../context/StoreContext";
-import { CustomConfiguration, SurfaceFinish } from "../types/product";
+import {
+  CustomConfiguration,
+  PinId,
+  PinSlotId,
+  SurfaceFinish
+} from "../types/product";
 import {
   decodeConfigFromQuery,
   encodeConfigToQuery,
-  formatIDR
+  formatIDR,
+  normalizeCustomConfig
 } from "../utils/formatters";
 import {
   MAX_ENGRAVING_LENGTH,
@@ -42,14 +54,16 @@ import {
 } from "../utils/profanityFilter";
 import { ProductVisual } from "../components/ProductVisual";
 
+const BASE_URL = import.meta.env.BASE_URL;
+
 const CUSTOMIZABLE_BASES = PRODUCTS.filter(
   (p) => p.category === "core" && p.customizable && p.shape
 );
 
 const STEP_LABELS = [
-  { id: 1, title: "Pilih Base Product", short: "1. Produk" },
-  { id: 2, title: "Warna & Finishing", short: "2. Warna" },
-  { id: 3, title: "Tambah Aksesori", short: "3. Aksesori" },
+  { id: 1, title: "Produk & Tutup", short: "1. Produk" },
+  { id: 2, title: "Warna & UV Motif", short: "2. Warna" },
+  { id: 3, title: "Sleeve, Pin & Tali", short: "3. Aksesori" },
   { id: 4, title: "Name Engraving", short: "4. Grafir" }
 ];
 
@@ -68,9 +82,13 @@ export const CustomizePage: React.FC = () => {
   const engravingInputRef = useRef<HTMLInputElement>(null);
 
   const [config, setConfig] = useState<CustomConfiguration>(() =>
-    decodeConfigFromQuery(location.search, customizerDraft)
+    decodeConfigFromQuery(
+      location.search,
+      normalizeCustomConfig(customizerDraft, DEFAULT_CUSTOM_CONFIG)
+    )
   );
   const [activeStep, setActiveStep] = useState<number>(1);
+  const [activePinSlot, setActivePinSlot] = useState<PinSlotId>("slot-1");
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [justAddedToast, setJustAddedToast] = useState(false);
@@ -89,6 +107,30 @@ export const CustomizePage: React.FC = () => {
       CUSTOMIZABLE_BASES[0],
     [config.baseProductId]
   );
+
+  const isDrinkware =
+    baseProduct.shape === "tumbler" || baseProduct.shape === "bottle";
+  const attachedPinCount = Object.values(config.sleevePins || {}).filter(
+    Boolean
+  ).length;
+
+  const setSlotPin = (slot: PinSlotId, pinId: PinId | null) => {
+    setConfig((prev) => {
+      const nextPins = { ...(prev.sleevePins || {}) };
+      if (pinId) {
+        nextPins[slot] = pinId;
+      } else {
+        delete nextPins[slot];
+      }
+      return {
+        ...prev,
+        hasSiliconeCover: true,
+        sleeveStyle: "perforated",
+        sleevePins: nextPins,
+        charm: pinId ? "leaf" : "none"
+      };
+    });
+  };
 
   const pricing = useMemo(
     () => calculateCustomPrice(config),
@@ -119,7 +161,8 @@ export const CustomizePage: React.FC = () => {
       ...prev,
       baseProductId: productId,
       bodyColorId: product?.defaultBodyColor ?? prev.bodyColorId,
-      lidColorId: product?.defaultLidColor ?? prev.lidColorId
+      lidColorId: product?.defaultLidColor ?? prev.lidColorId,
+      lidStyle: product?.defaultLidStyle ?? prev.lidStyle
     }));
   };
 
@@ -215,14 +258,19 @@ export const CustomizePage: React.FC = () => {
               onClick={() =>
                 setConfig({
                   baseProductId: "core-tumbler-590",
-                  bodyColorId: "sage",
-                  lidColorId: "terracotta",
+                  bodyColorId: "cream",
+                  lidColorId: "cream",
+                  lidStyle: "straw",
                   finish: "matte",
                   hasSiliconeCover: false,
+                  sleeveStyle: "none",
                   siliconeColorId: "cream",
+                  sleevePins: {},
                   charm: "none",
                   hasStrap: false,
+                  strapStyle: "none",
                   strapColorId: "forest",
+                  uvPattern: "none",
                   hasEngraving: false,
                   engravingText: "",
                   engravingFont: "modern"
@@ -262,11 +310,52 @@ export const CustomizePage: React.FC = () => {
                 transition={{ duration: 0.25 }}
                 className="w-full flex items-center justify-center py-2"
               >
-                <ProductVisual config={config} size="lg" />
+                <ProductVisual
+                  config={config}
+                  size="lg"
+                  activePinSlot={
+                    activeStep === 3 &&
+                    isDrinkware &&
+                    config.hasSiliconeCover &&
+                    config.sleeveStyle === "perforated"
+                      ? activePinSlot
+                      : undefined
+                  }
+                  onPinSlotClick={
+                    isDrinkware &&
+                    config.hasSiliconeCover &&
+                    config.sleeveStyle === "perforated"
+                      ? (slot) => {
+                          setActivePinSlot(slot);
+                          setActiveStep(3);
+                        }
+                      : undefined
+                  }
+                />
               </motion.div>
 
-              {/* Active Configuration Chips (Clickable to jump straight to that step!) */}
+              {isDrinkware &&
+                config.hasSiliconeCover &&
+                config.sleeveStyle === "perforated" && (
+                  <p className="text-[11px] text-ink-muted text-center pb-2">
+                    Tip: Klik salah satu lubang bertanda di atas cover untuk memilih posisi tempel pin.
+                  </p>
+                )}
+
+              {/* Active Configuration Chips */}
               <div className="w-full pt-4 border-t border-forest/10 flex flex-wrap gap-1.5 justify-center">
+                {isDrinkware && (
+                  <button
+                    type="button"
+                    onClick={() => setActiveStep(1)}
+                    className="px-2.5 py-1 rounded-full bg-surface hover:bg-terracotta-soft text-[11px] font-medium text-forest transition-colors"
+                  >
+                    Tutup:{" "}
+                    {LID_OPTIONS.find((l) => l.id === config.lidStyle)?.label.split(
+                      " ("
+                    )[0]}
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => setActiveStep(2)}
@@ -281,38 +370,34 @@ export const CustomizePage: React.FC = () => {
                 >
                   Tutup: {lidSwatch?.name}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveStep(2)}
-                  className="px-2.5 py-1 rounded-full bg-surface hover:bg-terracotta-soft text-[11px] font-medium text-forest capitalize transition-colors"
-                >
-                  Finish: {config.finish}
-                </button>
-                {config.hasSiliconeCover && (
+                {config.uvPattern !== "none" && (
                   <button
                     type="button"
-                    onClick={() => setActiveStep(3)}
-                    className="px-2.5 py-1 rounded-full bg-terracotta-soft text-[11px] font-semibold text-terracotta"
-                  >
-                    + Silicone Cover
-                  </button>
-                )}
-                {config.charm !== "none" && (
-                  <button
-                    type="button"
-                    onClick={() => setActiveStep(3)}
+                    onClick={() => setActiveStep(2)}
                     className="px-2.5 py-1 rounded-full bg-butter-soft text-[11px] font-semibold text-forest"
                   >
-                    + Charm ({config.charm})
+                    + UV Motif ({config.uvPattern})
                   </button>
                 )}
-                {config.hasStrap && (
+                {isDrinkware &&
+                  config.hasSiliconeCover &&
+                  config.sleeveStyle === "perforated" && (
+                    <button
+                      type="button"
+                      onClick={() => setActiveStep(3)}
+                      className="px-2.5 py-1 rounded-full bg-terracotta-soft text-[11px] font-semibold text-terracotta"
+                    >
+                      + Cover ({attachedPinCount} Pin)
+                    </button>
+                  )}
+                {isDrinkware && config.hasStrap && config.strapStyle !== "none" && (
                   <button
                     type="button"
                     onClick={() => setActiveStep(3)}
                     className="px-2.5 py-1 rounded-full bg-sage-soft text-[11px] font-semibold text-forest"
                   >
-                    + Paracord Strap
+                    +{" "}
+                    {STRAP_OPTIONS.find((s) => s.id === config.strapStyle)?.label}
                   </button>
                 )}
               </div>
@@ -419,37 +504,87 @@ export const CustomizePage: React.FC = () => {
                             key={prod.id}
                             type="button"
                             onClick={() => handleSelectBase(prod.id)}
-                            className={`p-4 rounded-2xl border-2 text-left transition-all ${
+                            className={`p-3.5 rounded-2xl border-2 text-left transition-all flex items-center gap-3 ${
                               selected
                                 ? "border-terracotta bg-terracotta-soft/40 shadow-sm"
                                 : "border-forest/10 bg-canvas hover:border-forest/30"
                             }`}
                           >
-                            <div className="flex items-start justify-between gap-2">
-                              <div>
-                                <div className="font-mono text-[10px] text-ink-muted">
+                            <img
+                              src={`${BASE_URL}${prod.imageUrl}`}
+                              alt={prod.name}
+                              className="w-16 h-16 rounded-xl object-contain p-1 shrink-0 border border-forest/10 bg-white"
+                            />
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="font-mono text-[10px] text-ink-muted truncate">
                                   {prod.subCategory} · {prod.specs.capacity}
                                 </div>
-                                <div className="font-display font-bold text-sm text-forest mt-0.5">
-                                  {prod.name}
-                                </div>
+                                {selected && (
+                                  <span className="w-5 h-5 rounded-full bg-terracotta text-white flex items-center justify-center shrink-0">
+                                    <Check className="w-3 h-3" />
+                                  </span>
+                                )}
                               </div>
-                              {selected && (
-                                <span className="w-5 h-5 rounded-full bg-terracotta text-white flex items-center justify-center shrink-0">
-                                  <Check className="w-3 h-3" />
-                                </span>
-                              )}
+                              <div className="font-display font-bold text-sm text-forest mt-0.5 truncate">
+                                {prod.name}
+                              </div>
+                              <div className="mt-1 font-mono font-bold text-xs text-terracotta">
+                                {formatIDR(prod.price)}
+                              </div>
                             </div>
-                            <div className="mt-2 font-mono font-bold text-sm text-terracotta">
-                              {formatIDR(prod.price)}
-                            </div>
-                            <p className="text-[11px] text-ink-muted mt-1 line-clamp-2">
-                              {prod.tagline}
-                            </p>
                           </button>
                         );
                       })}
                     </div>
+
+                    {/* Modular Lid Type Selector for Drinkware (Straw / Direct Loop / 2-in-1 Dual) */}
+                    {isDrinkware && (
+                      <div className="pt-2 border-t border-forest/10 space-y-3">
+                        <div>
+                          <h3 className="font-display font-bold text-base text-forest">
+                            Model Tutup Atas (Modular Fit)
+                          </h3>
+                          <p className="text-xs text-ink-muted">
+                            Pilih mode minum: pakai sedotan, tutup loop langsung, atau 2-in-1 duo-duonya.
+                          </p>
+                        </div>
+                        <div className="grid sm:grid-cols-3 gap-2.5">
+                          {LID_OPTIONS.map((lidOpt) => {
+                            const active = config.lidStyle === lidOpt.id;
+                            return (
+                              <button
+                                key={lidOpt.id}
+                                type="button"
+                                onClick={() => updateField("lidStyle", lidOpt.id)}
+                                className={`p-3.5 rounded-2xl border-2 text-left transition-all flex flex-col justify-between gap-1.5 ${
+                                  active
+                                    ? "border-terracotta bg-terracotta-soft/35"
+                                    : "border-forest/10 bg-canvas hover:border-forest/30"
+                                }`}
+                              >
+                                <div className="flex items-center justify-between gap-1">
+                                  <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-white text-forest border border-forest/10">
+                                    {lidOpt.badge}
+                                  </span>
+                                  {lidOpt.extraPrice > 0 && (
+                                    <span className="font-mono text-[11px] font-semibold text-terracotta">
+                                      +{formatIDR(lidOpt.extraPrice)}
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="font-display font-bold text-xs sm:text-sm text-forest">
+                                  {lidOpt.label}
+                                </div>
+                                <p className="text-[11px] text-ink-muted leading-snug">
+                                  {lidOpt.desc}
+                                </p>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
 
                     <div className="pt-2 flex justify-end">
                       <button
@@ -594,6 +729,37 @@ export const CustomizePage: React.FC = () => {
                       </div>
                     </div>
 
+                    {/* UV Surface Print Pattern (Slide 8) */}
+                    <div>
+                      <div className="flex items-center justify-between text-xs font-semibold text-forest mb-2.5">
+                        <span>Motif Cetak UV Permukaan (Opsional)</span>
+                        <span className="font-mono text-terracotta">
+                          {UV_PATTERN_OPTIONS.find((u) => u.id === config.uvPattern)?.label}
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                        {UV_PATTERN_OPTIONS.map((uv) => (
+                          <button
+                            key={uv.id}
+                            type="button"
+                            onClick={() => updateField("uvPattern", uv.id)}
+                            className={`p-2.5 rounded-2xl border text-left transition-all ${
+                              config.uvPattern === uv.id
+                                ? "border-terracotta bg-terracotta-soft/40"
+                                : "border-forest/15 bg-canvas hover:bg-surface"
+                            }`}
+                          >
+                            <div className="font-semibold text-xs text-forest truncate">
+                              {uv.label}
+                            </div>
+                            <div className="text-[10px] text-ink-muted truncate mt-0.5">
+                              {uv.desc}
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
                     <div className="pt-2 flex justify-between">
                       <button
                         type="button"
@@ -607,14 +773,14 @@ export const CustomizePage: React.FC = () => {
                         onClick={() => setActiveStep(3)}
                         className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-forest text-canvas text-xs font-semibold hover:bg-terracotta transition-colors"
                       >
-                        Lanjut: Tambah Aksesori
+                        Lanjut: Sleeve, Pin &amp; Tali
                         <ArrowRight className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   </motion.div>
                 )}
 
-                {/* STEP 3: TAMBAH AKSESORI (SNAP-IN ANIMATION) */}
+                {/* STEP 3: PERFORATED SLEEVE, PIN TEMPEL & TALI STRAP */}
                 {activeStep === 3 && (
                   <motion.div
                     key="step-3"
@@ -626,160 +792,293 @@ export const CustomizePage: React.FC = () => {
                   >
                     <div>
                       <h2 className="font-display font-bold text-xl text-forest">
-                        Langkah 3 — Tambah Aksesori Modular
+                        Langkah 3 — Cover Berlubang, Pin &amp; Tali Strap
                       </h2>
                       <p className="text-xs text-ink-muted mt-0.5">
-                        Aktifkan aksesori untuk melihat animasi <em>snap-in</em>{" "}
-                        langsung pada pratinjau produk Anda.
+                        {isDrinkware
+                          ? "Pasang perforated sleeve lalu pilih slot lubang untuk menempel pin 3D dan gaya tali gantung."
+                          : "Aksesori cover berlubang dan pin berlaku khusus seri Drinkware (Tumbler & Active Flask). Lanjutkan ke Grafir Nama."}
                       </p>
                     </div>
 
-                    {/* Silicone Cover */}
-                    <div className="p-4 rounded-2xl bg-canvas border border-forest/15 space-y-3">
-                      <div className="flex items-center justify-between gap-3">
-                        <div>
-                          <div className="font-display font-bold text-sm text-forest">
-                            Ribbed Silicone Cover
-                          </div>
-                          <div className="text-xs text-ink-muted">
-                            Pelindung anti-selip ·{" "}
-                            <span className="font-mono font-semibold text-terracotta">
-                              +{formatIDR(ACCESSORY_SILICONE_PRICE)}
-                            </span>
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            updateField(
-                              "hasSiliconeCover",
-                              !config.hasSiliconeCover
-                            )
-                          }
-                          className={`px-4 py-2 rounded-full text-xs font-semibold transition-colors ${
-                            config.hasSiliconeCover
-                              ? "bg-terracotta text-white"
-                              : "bg-white border border-forest/20 text-forest"
-                          }`}
-                        >
-                          {config.hasSiliconeCover ? "Terpasang ✓" : "+ Pasang"}
-                        </button>
-                      </div>
-
-                      {config.hasSiliconeCover && (
-                        <div className="flex items-center gap-2 pt-1">
-                          <span className="text-[11px] text-ink-muted mr-1">
-                            Warna Cover:
-                          </span>
-                          {COLOR_SWATCHES.map((sw) => (
+                    {isDrinkware && (
+                      <>
+                        {/* Perforated Silicone Cover */}
+                        <div className="p-4 rounded-2xl bg-canvas border border-forest/15 space-y-3">
+                          <div className="flex items-center justify-between gap-3">
+                            <div>
+                              <div className="font-display font-bold text-sm text-forest">
+                                Perforated Silicone Cover (Tempel Pin)
+                              </div>
+                              <div className="text-xs text-ink-muted">
+                                Sarung berlubang tahan benturan ·{" "}
+                                <span className="font-mono font-semibold text-terracotta">
+                                  +{formatIDR(ACCESSORY_SILICONE_PRICE)}
+                                </span>
+                              </div>
+                            </div>
                             <button
-                              key={sw.id}
                               type="button"
-                              aria-label={`Warna silicone cover ${sw.name}`}
                               onClick={() =>
-                                updateField("siliconeColorId", sw.id)
+                                setConfig((prev) => {
+                                  const nextOn = !(
+                                    prev.hasSiliconeCover &&
+                                    prev.sleeveStyle === "perforated"
+                                  );
+                                  return {
+                                    ...prev,
+                                    hasSiliconeCover: nextOn,
+                                    sleeveStyle: nextOn ? "perforated" : "none"
+                                  };
+                                })
                               }
-                              className={`w-6 h-6 rounded-full border-2 transition-transform ${
-                                config.siliconeColorId === sw.id
-                                  ? "border-forest scale-110"
-                                  : "border-white"
+                              className={`px-4 py-2 rounded-full text-xs font-semibold transition-colors ${
+                                config.hasSiliconeCover &&
+                                config.sleeveStyle === "perforated"
+                                  ? "bg-terracotta text-white"
+                                  : "bg-white border border-forest/20 text-forest"
                               }`}
-                              style={{ backgroundColor: sw.hex }}
-                            />
-                          ))}
-                        </div>
-                      )}
-                    </div>
+                            >
+                              {config.hasSiliconeCover &&
+                              config.sleeveStyle === "perforated"
+                                ? "Terpasang ✓"
+                                : "+ Pasang"}
+                            </button>
+                          </div>
 
-                    {/* Decorative Charm */}
-                    <div className="p-4 rounded-2xl bg-canvas border border-forest/15 space-y-3">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <div className="font-display font-bold text-sm text-forest">
-                            Snap-On Decorative Charm
-                          </div>
-                          <div className="text-xs text-ink-muted">
-                            Aksesori klip enamel ·{" "}
-                            <span className="font-mono font-semibold text-terracotta">
-                              +{formatIDR(ACCESSORY_CHARM_PRICE)}
-                            </span>
-                          </div>
+                          {config.hasSiliconeCover &&
+                            config.sleeveStyle === "perforated" && (
+                              <div className="flex items-center gap-2 pt-1">
+                                <span className="text-[11px] text-ink-muted mr-1">
+                                  Warna Cover:
+                                </span>
+                                {COLOR_SWATCHES.map((sw) => (
+                                  <button
+                                    key={sw.id}
+                                    type="button"
+                                    aria-label={`Warna silicone cover ${sw.name}`}
+                                    onClick={() =>
+                                      updateField("siliconeColorId", sw.id)
+                                    }
+                                    className={`w-6 h-6 rounded-full border-2 transition-transform ${
+                                      config.siliconeColorId === sw.id
+                                        ? "border-forest scale-110"
+                                        : "border-white"
+                                    }`}
+                                    style={{ backgroundColor: sw.hex }}
+                                  />
+                                ))}
+                              </div>
+                            )}
                         </div>
-                      </div>
-                      <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
-                        {CHARM_OPTIONS.map((ch) => (
-                          <button
-                            key={ch.id}
-                            type="button"
-                            onClick={() => updateField("charm", ch.id)}
-                            className={`py-2 px-2 rounded-xl border text-center transition-all ${
-                              config.charm === ch.id
-                                ? "border-terracotta bg-terracotta-soft/50 text-forest font-semibold"
-                                : "border-forest/10 bg-white text-ink-muted hover:bg-surface"
-                            }`}
-                          >
-                            <div className="text-base leading-none mb-1">
-                              {ch.symbol}
+
+                        {/* Pin Tempel 3D on Perforated Sleeve */}
+                        {config.hasSiliconeCover &&
+                          config.sleeveStyle === "perforated" && (
+                            <div className="p-4 rounded-2xl bg-canvas border border-forest/15 space-y-3">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                  <div className="font-display font-bold text-sm text-forest">
+                                    Pin 3D Tempel (Pilih Slot di Cover)
+                                  </div>
+                                  <div className="text-xs text-ink-muted">
+                                    Pasang hingga 4 pin ·{" "}
+                                    <span className="font-mono font-semibold text-terracotta">
+                                      +{formatIDR(ACCESSORY_CHARM_PRICE)}/set
+                                    </span>
+                                  </div>
+                                </div>
+                                <div className="flex items-center gap-1.5">
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setConfig((prev) => ({
+                                        ...prev,
+                                        sleevePins: {
+                                          "slot-1": "daisy",
+                                          "slot-2": "leaf",
+                                          "slot-4": "bear"
+                                        },
+                                        charm: "leaf"
+                                      }))
+                                    }
+                                    className="px-2.5 py-1 rounded-full bg-white border border-forest/15 text-[11px] font-medium text-forest hover:bg-surface"
+                                  >
+                                    Paket Favorit
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setConfig((prev) => ({
+                                        ...prev,
+                                        sleevePins: {},
+                                        charm: "none"
+                                      }))
+                                    }
+                                    className="px-2.5 py-1 rounded-full bg-white border border-forest/15 text-[11px] font-medium text-ink-muted hover:text-terracotta"
+                                  >
+                                    Kosongkan
+                                  </button>
+                                </div>
+                              </div>
+
+                              {/* 4 Slot Tabs */}
+                              <div className="grid grid-cols-4 gap-2">
+                                {PIN_SLOTS.map((slot) => {
+                                  const assigned = config.sleevePins?.[slot.id];
+                                  const pinObj = assigned
+                                    ? PIN_OPTIONS.find((p) => p.id === assigned)
+                                    : undefined;
+                                  const active = activePinSlot === slot.id;
+                                  return (
+                                    <button
+                                      key={slot.id}
+                                      type="button"
+                                      onClick={() => setActivePinSlot(slot.id)}
+                                      className={`p-2 rounded-xl border text-center transition-all flex flex-col items-center gap-1 ${
+                                        active
+                                          ? "border-terracotta bg-white ring-2 ring-terracotta/25"
+                                          : "border-forest/10 bg-white/70 hover:bg-white"
+                                      }`}
+                                    >
+                                      {pinObj ? (
+                                        <img
+                                          src={`${BASE_URL}${pinObj.imagePath}`}
+                                          alt={pinObj.label}
+                                          className="w-6 h-6 object-contain"
+                                        />
+                                      ) : (
+                                        <span className="w-6 h-6 rounded-full border border-dashed border-forest/30 flex items-center justify-center text-[10px] text-ink-muted">
+                                          +
+                                        </span>
+                                      )}
+                                      <span className="text-[10px] font-semibold text-forest truncate w-full">
+                                        {slot.label}
+                                      </span>
+                                    </button>
+                                  );
+                                })}
+                              </div>
+
+                              {/* 14 Real Photo Pin Choices for Selected Slot */}
+                              <div className="grid grid-cols-5 sm:grid-cols-7 gap-2 pt-1">
+                                <button
+                                  type="button"
+                                  onClick={() => setSlotPin(activePinSlot, null)}
+                                  className={`p-2 rounded-xl border text-center flex flex-col items-center justify-center gap-1 transition-all ${
+                                    !config.sleevePins?.[activePinSlot]
+                                      ? "border-forest bg-surface font-semibold"
+                                      : "border-forest/10 bg-white hover:bg-surface"
+                                  }`}
+                                >
+                                  <span className="text-sm text-ink-muted">—</span>
+                                  <span className="text-[10px] text-ink-muted">Lepas</span>
+                                </button>
+
+                                {PIN_OPTIONS.map((pin) => {
+                                  const selectedHere =
+                                    config.sleevePins?.[activePinSlot] === pin.id;
+                                  return (
+                                    <button
+                                      key={pin.id}
+                                      type="button"
+                                      onClick={() =>
+                                        setSlotPin(activePinSlot, pin.id)
+                                      }
+                                      className={`p-1.5 rounded-xl border text-center flex flex-col items-center gap-1 transition-all ${
+                                        selectedHere
+                                          ? "border-terracotta bg-terracotta-soft/45 font-semibold"
+                                          : "border-forest/10 bg-white hover:bg-surface"
+                                      }`}
+                                    >
+                                      <img
+                                        src={`${BASE_URL}${pin.imagePath}`}
+                                        alt={pin.label}
+                                        className="w-8 h-8 object-contain"
+                                      />
+                                      <span className="text-[10px] text-forest truncate w-full">
+                                        {pin.label}
+                                      </span>
+                                    </button>
+                                  );
+                                })}
+                              </div>
                             </div>
-                            <div className="text-[10px] truncate">
-                              {ch.label.split(" ")[0]}
+                          )}
+
+                        {/* Carry Straps / Lanyards */}
+                        <div className="p-4 rounded-2xl bg-canvas border border-forest/15 space-y-3">
+                          <div className="flex items-center justify-between gap-3">
+                            <div>
+                              <div className="font-display font-bold text-sm text-forest">
+                                Model Tali &amp; Gantungan Leher
+                              </div>
+                              <div className="text-xs text-ink-muted">
+                                Lanyard anyam, manik karabiner, atau keychain tag ·{" "}
+                                <span className="font-mono font-semibold text-terracotta">
+                                  +{formatIDR(ACCESSORY_STRAP_PRICE)}
+                                </span>
+                              </div>
                             </div>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Paracord Carry Strap */}
-                    <div className="p-4 rounded-2xl bg-canvas border border-forest/15 space-y-3">
-                      <div className="flex items-center justify-between gap-3">
-                        <div>
-                          <div className="font-display font-bold text-sm text-forest">
-                            Woven Paracord Carry Strap
                           </div>
-                          <div className="text-xs text-ink-muted">
-                            Tali pegangan komuter ·{" "}
-                            <span className="font-mono font-semibold text-terracotta">
-                              +{formatIDR(ACCESSORY_STRAP_PRICE)}
-                            </span>
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            updateField("hasStrap", !config.hasStrap)
-                          }
-                          className={`px-4 py-2 rounded-full text-xs font-semibold transition-colors ${
-                            config.hasStrap
-                              ? "bg-terracotta text-white"
-                              : "bg-white border border-forest/20 text-forest"
-                          }`}
-                        >
-                          {config.hasStrap ? "Terpasang ✓" : "+ Pasang"}
-                        </button>
-                      </div>
 
-                      {config.hasStrap && (
-                        <div className="flex items-center gap-2 pt-1">
-                          <span className="text-[11px] text-ink-muted mr-1">
-                            Warna Strap:
-                          </span>
-                          {COLOR_SWATCHES.map((sw) => (
-                            <button
-                              key={sw.id}
-                              type="button"
-                              aria-label={`Warna strap ${sw.name}`}
-                              onClick={() => updateField("strapColorId", sw.id)}
-                              className={`w-6 h-6 rounded-full border-2 transition-transform ${
-                                config.strapColorId === sw.id
-                                  ? "border-forest scale-110"
-                                  : "border-white"
-                              }`}
-                              style={{ backgroundColor: sw.hex }}
-                            />
-                          ))}
+                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                            {STRAP_OPTIONS.map((opt) => {
+                              const active =
+                                (opt.id === "none" && !config.hasStrap) ||
+                                (config.hasStrap && config.strapStyle === opt.id);
+                              return (
+                                <button
+                                  key={opt.id}
+                                  type="button"
+                                  onClick={() =>
+                                    setConfig((prev) => ({
+                                      ...prev,
+                                      hasStrap: opt.id !== "none",
+                                      strapStyle: opt.id
+                                    }))
+                                  }
+                                  className={`p-2.5 rounded-xl border text-left transition-all ${
+                                    active
+                                      ? "border-terracotta bg-terracotta-soft/40"
+                                      : "border-forest/10 bg-white hover:bg-surface"
+                                  }`}
+                                >
+                                  <div className="font-semibold text-xs text-forest truncate">
+                                    {opt.label}
+                                  </div>
+                                  <div className="text-[10px] text-ink-muted truncate mt-0.5">
+                                    {opt.desc}
+                                  </div>
+                                </button>
+                              );
+                            })}
+                          </div>
+
+                          {config.hasStrap && config.strapStyle !== "none" && (
+                            <div className="flex items-center gap-2 pt-1">
+                              <span className="text-[11px] text-ink-muted mr-1">
+                                Warna Tali:
+                              </span>
+                              {COLOR_SWATCHES.map((sw) => (
+                                <button
+                                  key={sw.id}
+                                  type="button"
+                                  aria-label={`Warna strap ${sw.name}`}
+                                  onClick={() => updateField("strapColorId", sw.id)}
+                                  className={`w-6 h-6 rounded-full border-2 transition-transform ${
+                                    config.strapColorId === sw.id
+                                      ? "border-forest scale-110"
+                                      : "border-white"
+                                  }`}
+                                  style={{ backgroundColor: sw.hex }}
+                                />
+                              ))}
+                            </div>
+                          )}
                         </div>
-                      )}
-                    </div>
+                      </>
+                    )}
 
                     <div className="pt-2 flex justify-between">
                       <button
@@ -968,10 +1267,20 @@ export const CustomizePage: React.FC = () => {
                     {formatIDR(pricing.basePrice)}
                   </span>
                 </div>
+                {pricing.lidUpgradePrice > 0 && (
+                  <div className="flex justify-between">
+                    <span className="text-canvas/80">
+                      Upgrade Tutup: 2-in-1 Dual Lid (Sedotan + Langsung)
+                    </span>
+                    <span className="font-mono font-semibold text-white">
+                      +{formatIDR(pricing.lidUpgradePrice)}
+                    </span>
+                  </div>
+                )}
                 {pricing.siliconePrice > 0 && (
                   <div className="flex justify-between">
                     <span className="text-canvas/80">
-                      Aksesori: Ribbed Silicone Cover
+                      Aksesori: Perforated Silicone Sleeve
                     </span>
                     <span className="font-mono font-semibold text-white">
                       +{formatIDR(pricing.siliconePrice)}
@@ -981,7 +1290,7 @@ export const CustomizePage: React.FC = () => {
                 {pricing.charmPrice > 0 && (
                   <div className="flex justify-between">
                     <span className="text-canvas/80">
-                      Aksesori: Snap-On Charm ({config.charm})
+                      Aksesori: Set Pin 3D ({attachedPinCount} terpasang)
                     </span>
                     <span className="font-mono font-semibold text-white">
                       +{formatIDR(pricing.charmPrice)}
@@ -991,7 +1300,9 @@ export const CustomizePage: React.FC = () => {
                 {pricing.strapPrice > 0 && (
                   <div className="flex justify-between">
                     <span className="text-canvas/80">
-                      Aksesori: Woven Paracord Strap
+                      Aksesori:{" "}
+                      {STRAP_OPTIONS.find((s) => s.id === config.strapStyle)?.label ??
+                        "Carry Strap"}
                     </span>
                     <span className="font-mono font-semibold text-white">
                       +{formatIDR(pricing.strapPrice)}

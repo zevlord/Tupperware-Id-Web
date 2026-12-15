@@ -1,13 +1,18 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import {
   ACCESSORY_CHARM_PRICE,
+  ACCESSORY_DUAL_LID_PRICE,
   ACCESSORY_SILICONE_PRICE,
   ACCESSORY_STRAP_PRICE,
   COLOR_SWATCHES,
   CUSTOMIZATION_UPGRADE_PRICE,
   DEFAULT_CUSTOM_CONFIG,
-  PRODUCTS
+  LID_OPTIONS,
+  PRODUCTS,
+  STRAP_OPTIONS,
+  UV_PATTERN_OPTIONS
 } from "../data/catalog";
+import { normalizeCustomConfig } from "../utils/formatters";
 import {
   CartItem,
   CustomConfiguration,
@@ -44,6 +49,7 @@ interface StoreContextValue {
   loadPresetIntoCustomizer: (preset: Partial<CustomConfiguration>) => void;
   calculateCustomPrice: (config: CustomConfiguration) => {
     basePrice: number;
+    lidUpgradePrice: number;
     siliconePrice: number;
     charmPrice: number;
     strapPrice: number;
@@ -75,29 +81,55 @@ const STORAGE_CART_KEY = "twr_id_cart_v1";
 const STORAGE_DESIGNS_KEY = "twr_id_designs_v1";
 const STORAGE_ORDER_KEY = "twr_id_last_order_v1";
 
-export function calculateCustomConfigPricing(config: CustomConfiguration) {
+export function calculateCustomConfigPricing(rawConfig: CustomConfiguration) {
+  const config = normalizeCustomConfig(rawConfig, DEFAULT_CUSTOM_CONFIG);
   const baseProduct =
     PRODUCTS.find((p) => p.id === config.baseProductId) ?? PRODUCTS[0];
   const basePrice = baseProduct.price;
-  const siliconePrice = config.hasSiliconeCover ? ACCESSORY_SILICONE_PRICE : 0;
-  const charmPrice = config.charm !== "none" ? ACCESSORY_CHARM_PRICE : 0;
-  const strapPrice = config.hasStrap ? ACCESSORY_STRAP_PRICE : 0;
+  const isDrinkware =
+    baseProduct.shape === "tumbler" || baseProduct.shape === "bottle";
+  const lidUpgradePrice =
+    isDrinkware && config.lidStyle === "dual" ? ACCESSORY_DUAL_LID_PRICE : 0;
+  const siliconePrice =
+    isDrinkware && config.hasSiliconeCover && config.sleeveStyle !== "none"
+      ? ACCESSORY_SILICONE_PRICE
+      : 0;
+  const pinCount = Object.values(config.sleevePins || {}).filter(Boolean).length;
+  const charmPrice =
+    isDrinkware &&
+    config.hasSiliconeCover &&
+    config.sleeveStyle === "perforated" &&
+    (pinCount > 0 || config.charm !== "none")
+      ? ACCESSORY_CHARM_PRICE
+      : 0;
+  const strapPrice =
+    isDrinkware && config.hasStrap && config.strapStyle !== "none"
+      ? ACCESSORY_STRAP_PRICE
+      : 0;
 
-  // Customization (+Rp100.000/transaksi per PRD 3.4 & 3.5):
-  // active when engraving text is provided/enabled OR custom non-default coating/mix is selected
-  const hasEngraving = config.hasEngraving && config.engravingText.trim().length > 0;
+  // Customization (+Rp100.000/transaksi): active when engraving, UV print, or custom color mix is selected
+  const hasEngraving =
+    config.hasEngraving && config.engravingText.trim().length > 0;
+  const hasUvPrint = config.uvPattern && config.uvPattern !== "none";
   const isDefaultColorMix =
-    config.bodyColorId === (baseProduct.defaultBodyColor ?? "sage") &&
-    config.lidColorId === (baseProduct.defaultLidColor ?? "terracotta") &&
+    config.bodyColorId === (baseProduct.defaultBodyColor ?? "cream") &&
+    config.lidColorId ===
+      (baseProduct.defaultLidColor ?? baseProduct.defaultBodyColor ?? "cream") &&
     config.finish === "matte";
-  const hasCustomTier = hasEngraving || !isDefaultColorMix;
+  const hasCustomTier = hasEngraving || hasUvPrint || !isDefaultColorMix;
   const customizationTierPrice = hasCustomTier ? CUSTOMIZATION_UPGRADE_PRICE : 0;
 
   const total =
-    basePrice + siliconePrice + charmPrice + strapPrice + customizationTierPrice;
+    basePrice +
+    lidUpgradePrice +
+    siliconePrice +
+    charmPrice +
+    strapPrice +
+    customizationTierPrice;
 
   return {
     basePrice,
+    lidUpgradePrice,
     siliconePrice,
     charmPrice,
     strapPrice,
@@ -113,7 +145,20 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
   const [cart, setCart] = useState<CartItem[]>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_CART_KEY);
-      if (saved) return JSON.parse(saved);
+      if (saved) {
+        const parsed = JSON.parse(saved) as CartItem[];
+        return parsed.map((item) =>
+          item.customConfig
+            ? {
+                ...item,
+                customConfig: normalizeCustomConfig(
+                  item.customConfig,
+                  DEFAULT_CUSTOM_CONFIG
+                )
+              }
+            : item
+        );
+      }
     } catch {
       // ignore storage errors
     }
@@ -123,7 +168,13 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
   const [savedDesigns, setSavedDesigns] = useState<SavedDesign[]>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_DESIGNS_KEY);
-      if (saved) return JSON.parse(saved);
+      if (saved) {
+        const parsed = JSON.parse(saved) as SavedDesign[];
+        return parsed.map((d) => ({
+          ...d,
+          config: normalizeCustomConfig(d.config, DEFAULT_CUSTOM_CONFIG)
+        }));
+      }
     } catch {
       // ignore
     }
@@ -203,6 +254,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
           quantity: 1,
           weightGrams: product.weightGrams || 250,
           estimatedPrepDays: "1 hari kerja",
+          imageUrl: product.imageUrl,
           summaryLines: [product.subCategory, product.tagline]
         }
       ];
@@ -210,10 +262,13 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
     if (openDrawer) setIsCartOpen(true);
   };
 
-  const addCustomToCart = (config: CustomConfiguration, openDrawer = true) => {
+  const addCustomToCart = (rawConfig: CustomConfiguration, openDrawer = true) => {
+    const config = normalizeCustomConfig(rawConfig, DEFAULT_CUSTOM_CONFIG);
     const baseProduct =
       PRODUCTS.find((p) => p.id === config.baseProductId) ?? PRODUCTS[0];
     const pricing = calculateCustomConfigPricing(config);
+    const isDrinkware =
+      baseProduct.shape === "tumbler" || baseProduct.shape === "bottle";
     const bodyColor =
       COLOR_SWATCHES.find((c) => c.id === config.bodyColorId)?.name ??
       config.bodyColorId;
@@ -224,17 +279,38 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
     const summaryLines: string[] = [
       `Bodi ${bodyColor} · Tutup ${lidColor} (${config.finish})`
     ];
-    if (config.hasSiliconeCover) {
+    if (isDrinkware) {
+      const lidLabel =
+        LID_OPTIONS.find((l) => l.id === config.lidStyle)?.label ??
+        config.lidStyle;
+      summaryLines.push(`Tutup Atas: ${lidLabel}`);
+    }
+    if (isDrinkware && config.hasSiliconeCover && config.sleeveStyle !== "none") {
       const scName =
         COLOR_SWATCHES.find((c) => c.id === config.siliconeColorId)?.name ??
         config.siliconeColorId;
-      summaryLines.push(`+ Silicone Cover (${scName})`);
+      summaryLines.push(`+ Perforated Sleeve (${scName})`);
     }
-    if (config.charm !== "none") {
-      summaryLines.push(`+ Snap Charm (${config.charm})`);
+    const pins = Object.values(config.sleevePins || {}).filter(Boolean);
+    if (
+      isDrinkware &&
+      config.hasSiliconeCover &&
+      config.sleeveStyle === "perforated" &&
+      pins.length > 0
+    ) {
+      summaryLines.push(`+ ${pins.length} Pin 3D (${pins.join(", ")})`);
     }
-    if (config.hasStrap) {
-      summaryLines.push(`+ Paracord Carry Strap`);
+    if (isDrinkware && config.hasStrap && config.strapStyle !== "none") {
+      const strapLabel =
+        STRAP_OPTIONS.find((s) => s.id === config.strapStyle)?.label ??
+        config.strapStyle;
+      summaryLines.push(`+ ${strapLabel}`);
+    }
+    if (config.uvPattern !== "none") {
+      const uvLabel =
+        UV_PATTERN_OPTIONS.find((u) => u.id === config.uvPattern)?.label ??
+        config.uvPattern;
+      summaryLines.push(`+ UV Motif: ${uvLabel}`);
     }
     if (config.hasEngraving && config.engravingText.trim()) {
       summaryLines.push(
@@ -243,9 +319,9 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
     }
 
     const extraWeight =
-      (config.hasSiliconeCover ? 75 : 0) +
-      (config.charm !== "none" ? 35 : 0) +
-      (config.hasStrap ? 55 : 0);
+      (isDrinkware && config.hasSiliconeCover ? 75 : 0) +
+      (isDrinkware && pins.length > 0 ? 35 : 0) +
+      (isDrinkware && config.hasStrap ? 55 : 0);
 
     const newItem: CartItem = {
       cartItemId: `cust-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -287,10 +363,9 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
   const clearCart = () => setCart([]);
 
   const loadPresetIntoCustomizer = (preset: Partial<CustomConfiguration>) => {
-    setCustomizerDraft((prev) => ({
-      ...prev,
-      ...preset
-    }));
+    setCustomizerDraft((prev) =>
+      normalizeCustomConfig({ ...prev, ...preset }, DEFAULT_CUSTOM_CONFIG)
+    );
   };
 
   const saveCustomDesign = (

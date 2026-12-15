@@ -784,8 +784,16 @@ export const CheckoutPage: React.FC = () => {
                     className="p-3 rounded-2xl bg-canvas border border-forest/10 flex gap-3"
                   >
                     {item.customConfig ? (
-                      <div className="w-16 h-20 rounded-xl bg-white border border-forest/10 flex items-center justify-center shrink-0">
+                      <div className="w-16 h-20 rounded-xl bg-white border border-forest/10 flex items-center justify-center shrink-0 overflow-hidden p-0.5">
                         <ProductVisual config={item.customConfig} size="sm" />
+                      </div>
+                    ) : item.imageUrl ? (
+                      <div className="w-16 h-20 rounded-xl bg-surface border border-forest/10 shrink-0 overflow-hidden">
+                        <img
+                          src={`${import.meta.env.BASE_URL}${item.imageUrl}`}
+                          alt={item.name}
+                          className="w-full h-full object-cover"
+                        />
                       </div>
                     ) : (
                       <div className="w-16 h-20 rounded-xl bg-surface flex items-center justify-center shrink-0 font-mono text-[10px] text-forest text-center px-1">
